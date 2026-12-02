@@ -1,5 +1,11 @@
 # FlowStage roadmap
 
+## Current: Running late only
+- [x] Supplied shift helper/tests, optional item pin, and JSON persistence compatibility
+- [x] Run-of-show dialog, cuts/shortfall preview, confirmed pin override, latest-end limit, draft updates and Undo
+- [x] All 200 tests passed; preview build OK; sample +15/Undo, break recovery, fixed-start shortfall/trim/override, latest-end refusal and draft/pin reload passed at 390/1280 with no writes or page errors
+- No database, AI, import, or other screen changes; latest-end limit applies in this view only.
+
 ## Current: bounded AI session people fix
 - [x] Forgiving session name validation, fallback-only role merge, and explicit fallback instructions
 - [x] Constrain import grid, error text and source-preview header intrinsic widths

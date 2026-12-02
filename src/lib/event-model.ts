@@ -158,6 +158,7 @@ export type ProgrammeItem = {
   resources: { resourceId: string; quantity: number }[];
   sponsorIds: string[];
   status: ItemStatus;
+  pinned?: boolean;
   notes?: string;
   origin?: { kind: "session" | "break" | "component"; id: string };
   /** Part this item belongs to (model v2). */

@@ -1,5 +1,8 @@
-import { Fragment, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, Wrench } from "lucide-react";
+import { Fragment, useMemo, useRef, useState } from "react";
+import { ChevronDown, ChevronRight, Wrench, Clock, Pin } from "lucide-react";
+import { toast } from "sonner";
+import { RunningLateDialog } from "@/components/document/running-late-dialog";
+import { Input } from "@/components/ui/input";
 import {
   EQUIPMENT_LABEL,
   INFO_STATE_LABEL,
@@ -85,6 +88,10 @@ export function OpsRunOfShow({ ops, setOps }: { ops: OpsModel; setOps?: (m: OpsM
   const [view, setView] = useState<View>("full");
   const [track, setTrack] = useState<string>("all");
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  const [lateItemId, setLateItemId] = useState<string | null>(null);
+  const [hardStops, setHardStops] = useState<Record<number, string>>({});
+  const latestOps = useRef(ops);
+  latestOps.current = ops;
 
   const tracks = useMemo(() => [...new Set(ops.items.map((i) => i.track).filter(Boolean))] as string[], [ops]);
   const filtered = useMemo(
@@ -128,6 +135,11 @@ export function OpsRunOfShow({ ops, setOps }: { ops: OpsModel; setOps?: (m: OpsM
           </div>
           <span className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase ${statusTone[i.status]}`}>{STATUS_LABEL[i.status]}</span>
         </button>
+
+        {setOps && <div className="no-print flex flex-wrap items-center gap-1 border-t border-border/60 px-2">
+          <Button variant="ghost" size="sm" className="min-h-11 text-xs" onClick={() => setLateItemId(i.id)}><Clock className="h-3.5 w-3.5" />Running late?</Button>
+          <Button variant={i.pinned ? "secondary" : "ghost"} size="sm" className="min-h-11 text-xs" aria-pressed={!!i.pinned} title="Fixed start" onClick={() => setOps({ ...ops, items: ops.items.map(item => item.id === i.id ? { ...item, pinned: !item.pinned } : item) })}><Pin className="h-3.5 w-3.5" />Fixed start</Button>
+        </div>}
 
         {!pause && (
           <dl className="grid grid-cols-1 gap-x-3 gap-y-1 border-t border-border/60 px-3 py-2 text-[11px] md:grid-cols-3">
@@ -289,6 +301,13 @@ export function OpsRunOfShow({ ops, setOps }: { ops: OpsModel; setOps?: (m: OpsM
         </div>
       </div>
 
+      {setOps && ops.items.length > 0 && <div className="no-print flex flex-wrap gap-3">
+        {[...new Set(ops.items.map(i => i.day))].sort((a, b) => a - b).map(day => <label key={day} className="flex min-h-11 items-center gap-2 text-xs text-muted-foreground">
+          <span>Day {day} · Latest end</span>
+          <Input type="time" aria-label={`Day ${day} latest end`} className="min-h-11 w-32" value={hardStops[day] ?? ""} onChange={e => setHardStops(stops => ({ ...stops, [day]: e.target.value }))} />
+        </label>)}
+      </div>}
+
       <div className="space-y-2 md:hidden" data-testid="phone-schedule">{mobileEntries.map(entry => entry.item ? renderCell(entry.item, true) : entry.setup ? <SetupRow key={entry.id} s={entry.setup} mobile /> : null)}</div>
       <div className="hidden space-y-6 md:block" data-testid="desktop-schedule">
         {ops.parts.length <= 1 ? renderSchedule(bands, setups) : groups.map(({ part, items }) => <section key={part.id} data-testid="part-group">
@@ -297,6 +316,15 @@ export function OpsRunOfShow({ ops, setOps }: { ops: OpsModel; setOps?: (m: OpsM
           {items.length ? renderSchedule(buildBands(items), setups.filter(s => s.toItemIds.some(id => items.some(i => i.id === id)))) : <p className="text-sm text-muted-foreground">No programme items in this part.</p>}
         </section>)}
       </div>
+      {setOps && lateItemId && <RunningLateDialog key={lateItemId} items={ops.items} itemId={lateItemId} hardStop={hardStops[ops.items.find(i => i.id === lateItemId)?.day ?? 1] ?? ""} onClose={() => setLateItemId(null)} onApply={result => {
+        const previousItems = ops.items;
+        setOps({ ...ops, items: result.items });
+        setLateItemId(null);
+        toast(`Moved ${result.movedIds.length} items.`, {
+          duration: 10000,
+          action: { label: "Undo", onClick: () => setOps({ ...latestOps.current, items: previousItems }) },
+        });
+      }} />}
     </div>
   );
 }
