@@ -17,6 +17,7 @@ import { Route as GenerateRouteImport } from './routes/generate'
 import { Route as ImportRouteImport } from './routes/import'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as RunOfShowRouteImport } from './routes/run-of-show'
 import { Route as SolutionsRouteImport } from './routes/solutions'
@@ -75,6 +76,11 @@ const McpRoute = McpRouteImport.update({
 const PricingRoute = PricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResourcesRoute = ResourcesRouteImport.update({
@@ -188,6 +194,7 @@ export interface FileRoutesByFullPath {
   '/import': typeof ImportRoute
   '/mcp': typeof McpRoute
   '/pricing': typeof PricingRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/resources': typeof ResourcesRoute
   '/run-of-show': typeof RunOfShowRoute
   '/solutions': typeof SolutionsRouteWithChildren
@@ -216,6 +223,7 @@ export interface FileRoutesByTo {
   '/import': typeof ImportRoute
   '/mcp': typeof McpRoute
   '/pricing': typeof PricingRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/resources': typeof ResourcesRoute
   '/run-of-show': typeof RunOfShowRoute
   '/solutions': typeof SolutionsRouteWithChildren
@@ -246,6 +254,7 @@ export interface FileRoutesById {
   '/import': typeof ImportRoute
   '/mcp': typeof McpRoute
   '/pricing': typeof PricingRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/resources': typeof ResourcesRoute
   '/run-of-show': typeof RunOfShowRoute
   '/solutions': typeof SolutionsRouteWithChildren
@@ -277,6 +286,7 @@ export interface FileRouteTypes {
     | '/import'
     | '/mcp'
     | '/pricing'
+    | '/reset-password'
     | '/resources'
     | '/run-of-show'
     | '/solutions'
@@ -305,6 +315,7 @@ export interface FileRouteTypes {
     | '/import'
     | '/mcp'
     | '/pricing'
+    | '/reset-password'
     | '/resources'
     | '/run-of-show'
     | '/solutions'
@@ -334,6 +345,7 @@ export interface FileRouteTypes {
     | '/import'
     | '/mcp'
     | '/pricing'
+    | '/reset-password'
     | '/resources'
     | '/run-of-show'
     | '/solutions'
@@ -364,6 +376,7 @@ export interface RootRouteChildren {
   ImportRoute: typeof ImportRoute
   McpRoute: typeof McpRoute
   PricingRoute: typeof PricingRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   ResourcesRoute: typeof ResourcesRoute
   RunOfShowRoute: typeof RunOfShowRoute
   SolutionsRoute: typeof SolutionsRouteWithChildren
@@ -429,6 +442,13 @@ declare module '@tanstack/react-router' {
       path: '/pricing'
       fullPath: '/pricing'
       preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/resources': {
@@ -618,6 +638,7 @@ const rootRouteChildren: RootRouteChildren = {
   ImportRoute: ImportRoute,
   McpRoute: McpRoute,
   PricingRoute: PricingRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   ResourcesRoute: ResourcesRoute,
   RunOfShowRoute: RunOfShowRoute,
   SolutionsRoute: SolutionsRouteWithChildren,

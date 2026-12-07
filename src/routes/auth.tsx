@@ -41,6 +41,7 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [resetInfo, setResetInfo] = useState<string | null>(null);
 
   const nextPath = sanitizeNext(next) ?? "/app";
 
@@ -57,6 +58,7 @@ function AuthPage() {
     e.preventDefault();
     setError(null);
     setInfo(null);
+    setResetInfo(null);
     setBusy(true);
     try {
       if (mode === "signin") {
@@ -81,6 +83,28 @@ function AuthPage() {
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Sign-in failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handlePasswordReset() {
+    setError(null);
+    setInfo(null);
+    setResetInfo(null);
+    if (!email.trim()) {
+      setError("Enter your email address first.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (error) throw error;
+      setResetInfo("If an account exists for that email, a reset link is on its way.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Password reset failed");
     } finally {
       setBusy(false);
     }
@@ -170,8 +194,23 @@ function AuthPage() {
               onChange={(e) => setPassword(e.target.value)}
               className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-accent/50 focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
+            {mode === "signin" && (
+              <button
+                type="button"
+                onClick={handlePasswordReset}
+                disabled={busy}
+                className="mt-1 inline-flex min-h-11 items-center text-xs text-muted-foreground hover:text-foreground disabled:opacity-50"
+              >
+                Forgot password?
+              </button>
+            )}
           </div>
 
+          {resetInfo && (
+            <p className="rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs text-muted-foreground">
+              {resetInfo}
+            </p>
+          )}
           {error && (
             <p className="rounded-md border border-destructive/30 bg-destructive/5 px-2.5 py-1.5 text-xs text-destructive">
               {error}
@@ -198,6 +237,7 @@ function AuthPage() {
             setMode(mode === "signin" ? "signup" : "signin");
             setError(null);
             setInfo(null);
+            setResetInfo(null);
           }}
           className="mt-4 w-full text-center text-xs text-muted-foreground hover:text-foreground"
         >

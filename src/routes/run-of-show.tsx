@@ -354,7 +354,6 @@ function RunOfShowPage() {
             </p>
           </div>
           <div className="text-right">
-            <p className="font-mono text-xs font-medium text-foreground">REV: 1.0</p>
             <p className="mt-1 text-xs text-muted-foreground">{startTime} START</p>
           </div>
         </header>

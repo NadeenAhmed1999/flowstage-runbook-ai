@@ -18,6 +18,21 @@ export function finishItem(items: ProgrammeItem[], id: string, now: string): Pro
   } : item);
 }
 
+/** Whether an item's calendar day is today in the device's local timezone. */
+export function isItemToday(eventStartDate: string, day: number, now = new Date()): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(eventStartDate);
+  if (!match || !Number.isInteger(day) || day < 1) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const date = Number(match[3]);
+  const itemDate = new Date(year, month - 1, date);
+  if (itemDate.getFullYear() !== year || itemDate.getMonth() !== month - 1 || itemDate.getDate() !== date) return false;
+  itemDate.setDate(itemDate.getDate() + day - 1);
+  return itemDate.getFullYear() === now.getFullYear()
+    && itemDate.getMonth() === now.getMonth()
+    && itemDate.getDate() === now.getDate();
+}
+
 /** Positive means late, negative means early, relative to the scheduled start or end. */
 export function lateBy(item: ProgrammeItem, kind: "start" | "end", now: string): number {
   return toMin(now) - toMin(kind === "start" ? item.start : item.end);

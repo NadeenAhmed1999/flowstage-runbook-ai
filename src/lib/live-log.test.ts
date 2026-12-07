@@ -4,7 +4,7 @@ import { backupJson, parseBackup, parseDraft, serializeDraft } from "@/lib/event
 import { resolveOps } from "@/lib/event-migrate";
 import { eventFromSaved, pickEventMeta } from "@/lib/event-persist";
 import type { ProgrammeItem } from "@/lib/event-model";
-import { clearActuals, finishItem, lateBy, nowHHMM, startItem } from "@/lib/live-log";
+import { clearActuals, finishItem, isItemToday, lateBy, nowHHMM, startItem } from "@/lib/live-log";
 
 const ops = resolveOps(seedEvent);
 const first = ops.items[0];
@@ -33,6 +33,22 @@ describe("live log", () => {
   it("uses the scheduled start when finishing an item that was never started", () => {
     const result = finishItem(items, "live", "10:12");
     expect(result[0]).toMatchObject({ actualStart: "09:00", actualEnd: "10:12", status: "complete" });
+  });
+
+  it("matches only the item's real calendar day to today", () => {
+    const now = new Date(2026, 11, 7, 12, 0);
+    expect(isItemToday("2026-12-07", 1, now)).toBe(true);
+    expect(isItemToday("2026-12-06", 2, now)).toBe(true);
+    expect(isItemToday("2026-12-08", 1, now)).toBe(false);
+    expect(isItemToday("2026-12-07", 2, now)).toBe(false);
+  });
+
+  it("rejects missing, invalid and non-ISO event start dates", () => {
+    const now = new Date(2026, 11, 7, 12, 0);
+    expect(isItemToday("", 1, now)).toBe(false);
+    expect(isItemToday("07/12/2026", 1, now)).toBe(false);
+    expect(isItemToday("2026-02-30", 1, now)).toBe(false);
+    expect(isItemToday("2026-12-07", 0, now)).toBe(false);
   });
 
   it("reports late, early and on-time differences", () => {

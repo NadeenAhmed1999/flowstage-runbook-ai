@@ -22,7 +22,7 @@ import { Link } from "@tanstack/react-router";
 import { useEvent } from "@/components/event-context";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
-import { clearActuals, finishItem, lateBy, nowHHMM, startItem } from "@/lib/live-log";
+import { clearActuals, finishItem, isItemToday, lateBy, nowHHMM, startItem } from "@/lib/live-log";
 import type { ShiftMode } from "@/lib/shift-times";
 
 type View = "full" | "production" | "room" | "speaker";
@@ -86,7 +86,7 @@ function typeTone(i: ProgrammeItem): string {
 }
 
 export function OpsRunOfShow({ ops, setOps }: { ops: OpsModel; setOps?: (m: OpsModel) => void }) {
-  const { reset } = useEvent();
+  const { event, reset } = useEvent();
   const [view, setView] = useState<View>("full");
   const [track, setTrack] = useState<string>("all");
   const [open, setOpen] = useState<Record<string, boolean>>({});
@@ -123,11 +123,13 @@ export function OpsRunOfShow({ ops, setOps }: { ops: OpsModel; setOps?: (m: OpsM
   const logActualTime = (i: ProgrammeItem) => {
     if (!setOps) return;
     const starting = i.status !== "in_progress";
-    const now = nowHHMM();
+    const nowDate = new Date();
+    const now = nowHHMM(nowDate);
     const previousItems = ops.items;
     const items = starting ? startItem(ops.items, i.id, now) : finishItem(ops.items, i.id, now);
     setOps({ ...ops, items });
 
+    if (!isItemToday(event.date, i.day, nowDate)) return;
     const minutes = lateBy(i, starting ? "start" : "end", now);
     if (starting ? minutes < 3 : Math.abs(minutes) < 3) return;
     const message = starting
@@ -152,6 +154,7 @@ export function OpsRunOfShow({ ops, setOps }: { ops: OpsModel; setOps?: (m: OpsM
     const pause = isPause(i);
     const reqs = reqsFor(i);
     const isOpen = open[i.id];
+    const customCue = i.notes?.trim();
     return (
       <div key={i.id} className={`rounded-md border border-border border-l-4 ${typeTone(i)} bg-background`} data-testid="ops-item" data-track={effectiveTrack(ops, i) ?? ""} data-day={i.day} data-start={i.start}>
         <button
@@ -214,7 +217,11 @@ export function OpsRunOfShow({ ops, setOps }: { ops: OpsModel; setOps?: (m: OpsM
               <Cell k="Interpretation"><FieldText f={i.interpretation} render={String} unknownLabel="Not specified" /></Cell>
             )}
             {view === "full" && <Cell k="Owner"><FieldText f={i.owner} render={String} unknownLabel="Owner not specified" /></Cell>}
-            {(view === "full" || view === "production") && <Cell k="Cue" wide>{cueFor(i)}</Cell>}
+            {(view === "full" || view === "production") && (
+              <Cell k={customCue ? "Cue" : "Suggested cue"} wide>
+                <span className={customCue ? undefined : "italic text-muted-foreground"}>{customCue || cueFor(i)}</span>
+              </Cell>
+            )}
             {view !== "speaker" && (
               <Cell k="Special req." wide>
                 {reqs.length ? reqs.map((r) => `${REQUIREMENT_LABEL[r.kind]}: ${INFO_STATE_LABEL[r.state]}${r.detail ? ` (${r.detail})` : ""}`).join(" · ") : <Unk>None recorded</Unk>}
@@ -224,7 +231,7 @@ export function OpsRunOfShow({ ops, setOps }: { ops: OpsModel; setOps?: (m: OpsM
         )}
         {pause && view === "full" && (
           <div className="border-t border-border/60 px-3 py-1.5 text-[11px] text-muted-foreground">
-            Location: <FieldText f={i.room} render={roomName} unknownLabel="Catering area not specified" /> · {cueFor(i)}
+            Location: <FieldText f={i.room} render={roomName} unknownLabel="Catering area not specified" /> · {customCue ? "Cue" : "Suggested cue"}: <span className={customCue ? "text-foreground" : "italic"}>{customCue || cueFor(i)}</span>
             {reqs.length > 0 && <> · {reqs.map((r) => `${REQUIREMENT_LABEL[r.kind]}: ${INFO_STATE_LABEL[r.state]}`).join(" · ")}</>}
           </div>
         )}

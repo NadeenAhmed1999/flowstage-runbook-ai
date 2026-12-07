@@ -1,5 +1,11 @@
 # FlowStage roadmap
 
+## Current: private-beta clean-up only
+- [x] Gate live-log timing prompts to the item's real calendar day; test valid and invalid dates
+- [x] Label generated cues as suggestions and prefer user-entered notes
+- [x] Remove the revision label; add password reset request/update forms
+- [x] Remove stale package-lock; all 210 tests and typecheck passed; 390px live-log/cue/revision/reset-request checks passed without real emails or password updates
+
 ## Current: live log only
 - [x] Actual start/end helpers, row controls/chips/Undo, threshold toasts and prefilled existing shift dialog
 - [x] Saved event/draft/backup round-trips; 208 tests and typecheck; 390px main tab and 1280px full document checks with no network writes
