@@ -4,7 +4,7 @@ import { useEvent } from "@/components/event-context";
 import { buildTimeline } from "@/lib/run-of-show";
 import { TimelineTable } from "@/components/document/timeline-table";
 import { OpsRunOfShow } from "@/components/document/ops-run-of-show";
-import { ArrowUpRight, Printer, Pencil } from "lucide-react";
+import { ArrowUpRight, Printer, Pencil, Radio } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatOverviewDateRange } from "@/lib/overview-summary";
 import { Button } from "@/components/ui/button";
@@ -49,6 +49,12 @@ function AppRunOfShow() {
                   className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-surface"
                 >
                   <Pencil className="h-3.5 w-3.5" /> Edit
+                </Link>
+                <Link
+                  to="/app/live"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-surface"
+                >
+                  <Radio className="h-3.5 w-3.5" /> Go live
                 </Link>
                 <Link
                   to="/run-of-show"

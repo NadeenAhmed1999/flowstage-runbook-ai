@@ -4,7 +4,7 @@ import { backupJson, parseBackup, parseDraft, serializeDraft } from "@/lib/event
 import { resolveOps } from "@/lib/event-migrate";
 import { eventFromSaved, pickEventMeta } from "@/lib/event-persist";
 import type { ProgrammeItem } from "@/lib/event-model";
-import { clearActuals, finishItem, isItemToday, lateBy, nowHHMM, startItem } from "@/lib/live-log";
+import { clearActuals, finishItem, isItemToday, lateBy, nowHHMM, selectLiveView, startItem } from "@/lib/live-log";
 
 const ops = resolveOps(seedEvent);
 const first = ops.items[0];
@@ -86,5 +86,34 @@ describe("live log", () => {
     const draft = parseDraft(serializeDraft(event, null));
     expect(draft && resolveOps(draft.event).items.find(i => i.id === first.id)).toMatchObject({ actualStart: "09:07", actualEnd: "10:12" });
     expect(resolveOps(parseBackup(backupJson(event))).items.find(i => i.id === first.id)).toMatchObject({ actualStart: "09:07", actualEnd: "10:12" });
+  });
+});
+
+describe("selectLiveView", () => {
+  const mk = (id: string, start: string, extra: Partial<ProgrammeItem> = {}): ProgrammeItem => ({ ...first, id, day: 1, start, end: start, status: "planned", ...extra });
+  const day = [mk("c", "11:00"), mk("a", "09:00"), mk("b1", "10:00"), mk("b2", "10:00", { pinned: true }), mk("x", "09:00", { day: 2 })];
+  const ids = (list: ProgrammeItem[]) => list.map(i => i.id);
+
+  it("nothing started: next is the earliest item", () => {
+    const v = selectLiveView(day, 1);
+    expect([ids(v.now), ids(v.next), ids(v.later), ids(v.done)]).toEqual([[], ["a"], ["b1", "b2", "c"], []]);
+  });
+  it("one in progress", () => {
+    const v = selectLiveView(day.map(i => i.id === "a" ? { ...i, status: "in_progress" as const } : i), 1);
+    expect(ids(v.now)).toEqual(["a"]);
+    expect(ids(v.next)).toEqual(["b1", "b2"]);
+  });
+  it("parallel tracks starting together show together, pinned listed normally", () => {
+    const v = selectLiveView(day.map(i => i.id === "a" ? { ...i, status: "complete" as const } : i), 1);
+    expect(ids(v.next)).toEqual(["b1", "b2"]);
+    expect(ids(v.later)).toEqual(["c"]);
+    expect(ids(v.done)).toEqual(["a"]);
+  });
+  it("all complete", () => {
+    const v = selectLiveView(day.map(i => ({ ...i, status: "complete" as const })), 1);
+    expect([v.now.length, v.next.length, v.later.length, v.done.length]).toEqual([0, 0, 0, 4]);
+  });
+  it("ignores other days", () => {
+    expect(ids(selectLiveView(day, 2).next)).toEqual(["x"]);
   });
 });

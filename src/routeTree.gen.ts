@@ -28,6 +28,7 @@ import { Route as AppActivityRouteImport } from './routes/app.activity'
 import { Route as AppAvRouteImport } from './routes/app.av'
 import { Route as AppEventsRouteImport } from './routes/app.events'
 import { Route as AppImportRouteImport } from './routes/app.import'
+import { Route as AppLiveRouteImport } from './routes/app.live'
 import { Route as AppNewRouteImport } from './routes/app.new'
 import { Route as AppRunOfShowRouteImport } from './routes/app.run-of-show'
 import { Route as AppTalentRouteImport } from './routes/app.talent'
@@ -135,6 +136,11 @@ const AppImportRoute = AppImportRouteImport.update({
   path: '/import',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLiveRoute = AppLiveRouteImport.update({
+  id: '/live',
+  path: '/live',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppNewRoute = AppNewRouteImport.update({
   id: '/new',
   path: '/new',
@@ -204,6 +210,7 @@ export interface FileRoutesByFullPath {
   '/app/av': typeof AppAvRoute
   '/app/events': typeof AppEventsRoute
   '/app/import': typeof AppImportRoute
+  '/app/live': typeof AppLiveRoute
   '/app/new': typeof AppNewRoute
   '/app/run-of-show': typeof AppRunOfShowRoute
   '/app/talent': typeof AppTalentRoute
@@ -233,6 +240,7 @@ export interface FileRoutesByTo {
   '/app/av': typeof AppAvRoute
   '/app/events': typeof AppEventsRoute
   '/app/import': typeof AppImportRoute
+  '/app/live': typeof AppLiveRoute
   '/app/new': typeof AppNewRoute
   '/app/run-of-show': typeof AppRunOfShowRoute
   '/app/talent': typeof AppTalentRoute
@@ -264,6 +272,7 @@ export interface FileRoutesById {
   '/app/av': typeof AppAvRoute
   '/app/events': typeof AppEventsRoute
   '/app/import': typeof AppImportRoute
+  '/app/live': typeof AppLiveRoute
   '/app/new': typeof AppNewRoute
   '/app/run-of-show': typeof AppRunOfShowRoute
   '/app/talent': typeof AppTalentRoute
@@ -296,6 +305,7 @@ export interface FileRouteTypes {
     | '/app/av'
     | '/app/events'
     | '/app/import'
+    | '/app/live'
     | '/app/new'
     | '/app/run-of-show'
     | '/app/talent'
@@ -325,6 +335,7 @@ export interface FileRouteTypes {
     | '/app/av'
     | '/app/events'
     | '/app/import'
+    | '/app/live'
     | '/app/new'
     | '/app/run-of-show'
     | '/app/talent'
@@ -355,6 +366,7 @@ export interface FileRouteTypes {
     | '/app/av'
     | '/app/events'
     | '/app/import'
+    | '/app/live'
     | '/app/new'
     | '/app/run-of-show'
     | '/app/talent'
@@ -521,6 +533,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppImportRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/live': {
+      id: '/app/live'
+      path: '/live'
+      fullPath: '/app/live'
+      preLoaderRoute: typeof AppLiveRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/new': {
       id: '/app/new'
       path: '/new'
@@ -592,6 +611,7 @@ interface AppRouteChildren {
   AppAvRoute: typeof AppAvRoute
   AppEventsRoute: typeof AppEventsRoute
   AppImportRoute: typeof AppImportRoute
+  AppLiveRoute: typeof AppLiveRoute
   AppNewRoute: typeof AppNewRoute
   AppRunOfShowRoute: typeof AppRunOfShowRoute
   AppTalentRoute: typeof AppTalentRoute
@@ -603,6 +623,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAvRoute: AppAvRoute,
   AppEventsRoute: AppEventsRoute,
   AppImportRoute: AppImportRoute,
+  AppLiveRoute: AppLiveRoute,
   AppNewRoute: AppNewRoute,
   AppRunOfShowRoute: AppRunOfShowRoute,
   AppTalentRoute: AppTalentRoute,

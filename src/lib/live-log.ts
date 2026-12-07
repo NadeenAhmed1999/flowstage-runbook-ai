@@ -47,3 +47,17 @@ export function clearActuals(items: ProgrammeItem[], id: string): ProgrammeItem[
     return next;
   });
 }
+
+export type LiveView = { now: ProgrammeItem[]; next: ProgrammeItem[]; later: ProgrammeItem[]; done: ProgrammeItem[] };
+
+/** Splits one day's items into NOW / NEXT (earliest upcoming start, parallel included) / LATER / DONE. */
+export function selectLiveView(items: ProgrammeItem[], day: number): LiveView {
+  const sorted = items.filter(i => i.day === day).sort((a, b) => toMin(a.start) - toMin(b.start));
+  const now = sorted.filter(i => i.status === "in_progress");
+  const done = sorted.filter(i => i.status === "complete");
+  const upcoming = sorted.filter(i => i.status !== "in_progress" && i.status !== "complete");
+  const first = upcoming[0];
+  const next = first ? upcoming.filter(i => i.start === first.start) : [];
+  const later = upcoming.filter(i => !next.includes(i));
+  return { now, next, later, done };
+}

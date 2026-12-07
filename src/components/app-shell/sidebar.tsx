@@ -13,12 +13,14 @@ import {
   FileSpreadsheet,
   PanelLeftOpen,
   PanelLeftClose,
+  Radio,
 } from "lucide-react";
 
 const nav = [
   { to: "/app", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/app/events", label: "Events", icon: CalendarRange },
   { to: "/app/run-of-show", label: "Run-of-show", icon: FileText },
+  { to: "/app/live", label: "Live", icon: Radio },
   { to: "/app/talent", label: "Talent", icon: Users },
   { to: "/app/av", label: "AV checklist", icon: Cable },
   { to: "/app/import", label: "Import", icon: FileSpreadsheet },

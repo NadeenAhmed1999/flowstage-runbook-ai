@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Cable, CalendarRange, FileSpreadsheet, FileText, LayoutDashboard, MoreHorizontal, Users } from "lucide-react";
+import { Cable, CalendarRange, FileSpreadsheet, FileText, LayoutDashboard, MoreHorizontal, Radio, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
@@ -7,9 +7,10 @@ const tabs = [
   { to: "/app", label: "Dashboard", icon: LayoutDashboard },
   { to: "/app/events", label: "Events", icon: CalendarRange },
   { to: "/app/run-of-show", label: "Run-of-show", icon: FileText },
-  { to: "/app/talent", label: "Talent", icon: Users },
+  { to: "/app/live", label: "Live", icon: Radio },
 ] as const;
 const more = [
+  { to: "/app/talent", label: "Talent", icon: Users },
   { to: "/app/av", label: "AV", icon: Cable },
   { to: "/app/import", label: "Import", icon: FileSpreadsheet },
 ] as const;

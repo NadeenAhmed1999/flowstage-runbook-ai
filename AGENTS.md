@@ -24,3 +24,4 @@
 
 - Device draft autosave/restore, unsaved-changes warning, sign-in keeps draft, truthful save check and JSON backup live in event-draft + DraftGuard (root layout). Why: in-progress work survives reloads and sign-in redirects without new database fields.
 - AI server functions use requireSupabaseAuth + limitedValidator (ai-limits); briefing/Copilot use generateValidatedJSON with lenient normalizers; UI maps failures via friendlyAiError. Why: signed-out/oversized calls never reach the model and failures stay readable.
+- Live actions (Start now/Done/Undo/Running late, Latest end) live only on /app/live via the shared useLiveActions hook and selectLiveView; the run-of-show plan view keeps only Fixed start and read-only chips. Why: planning stays uncluttered while day-of behaviour is unchanged.
