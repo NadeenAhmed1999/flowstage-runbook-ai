@@ -87,7 +87,19 @@ export function legacyToOps(event: EventData, base?: OpsModel): OpsModel {
 
   const base0 = (id: string): Partial<ProgrammeItem> => {
     const prev = prevStatus.get(id);
-    return prev ? { room: prev.room, owner: prev.owner, resources: prev.resources, status: prev.status, av: prev.av, interpretation: prev.interpretation, chairs: prev.chairs, expectedAttendance: prev.expectedAttendance, track: prev.track } : {};
+    return prev ? {
+      room: prev.room,
+      owner: prev.owner,
+      resources: prev.resources,
+      status: prev.status,
+      av: prev.av,
+      interpretation: prev.interpretation,
+      chairs: prev.chairs,
+      expectedAttendance: prev.expectedAttendance,
+      track: prev.track,
+      ...(prev.actualStart !== undefined ? { actualStart: prev.actualStart } : {}),
+      ...(prev.actualEnd !== undefined ? { actualEnd: prev.actualEnd } : {}),
+    } : {};
   };
 
   const fromSession = (s: Session): ProgrammeItem => {

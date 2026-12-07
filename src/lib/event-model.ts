@@ -159,6 +159,9 @@ export type ProgrammeItem = {
   sponsorIds: string[];
   status: ItemStatus;
   pinned?: boolean;
+  /** Actual device-local start/end times recorded by the operator (HH:MM, 24h). */
+  actualStart?: string;
+  actualEnd?: string;
   notes?: string;
   origin?: { kind: "session" | "break" | "component"; id: string };
   /** Part this item belongs to (model v2). */

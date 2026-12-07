@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useRef, useState } from "react";
-import { ChevronDown, ChevronRight, Wrench, Clock, Pin } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Wrench, Clock, Pin, Play } from "lucide-react";
 import { toast } from "sonner";
 import { RunningLateDialog } from "@/components/document/running-late-dialog";
 import { Input } from "@/components/ui/input";
@@ -22,6 +22,8 @@ import { Link } from "@tanstack/react-router";
 import { useEvent } from "@/components/event-context";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
+import { clearActuals, finishItem, lateBy, nowHHMM, startItem } from "@/lib/live-log";
+import type { ShiftMode } from "@/lib/shift-times";
 
 type View = "full" | "production" | "room" | "speaker";
 const VIEWS: { id: View; label: string }[] = [
@@ -88,7 +90,7 @@ export function OpsRunOfShow({ ops, setOps }: { ops: OpsModel; setOps?: (m: OpsM
   const [view, setView] = useState<View>("full");
   const [track, setTrack] = useState<string>("all");
   const [open, setOpen] = useState<Record<string, boolean>>({});
-  const [lateItemId, setLateItemId] = useState<string | null>(null);
+  const [lateRequest, setLateRequest] = useState<{ itemId: string; initialMinutes?: number; initialMode?: ShiftMode } | null>(null);
   const [hardStops, setHardStops] = useState<Record<number, string>>({});
   const latestOps = useRef(ops);
   latestOps.current = ops;
@@ -109,6 +111,42 @@ export function OpsRunOfShow({ ops, setOps }: { ops: OpsModel; setOps?: (m: OpsM
 
   const setStatus = (id: string, status: ItemStatus) =>
     setOps?.({ ...ops, items: ops.items.map((i) => (i.id === id ? { ...i, status } : i)) });
+
+  const openRunningLate = (itemId: string, initialMinutes?: number, initialMode?: ShiftMode) => {
+    setLateRequest({
+      itemId,
+      ...(initialMinutes !== undefined ? { initialMinutes } : {}),
+      ...(initialMode !== undefined ? { initialMode } : {}),
+    });
+  };
+
+  const logActualTime = (i: ProgrammeItem) => {
+    if (!setOps) return;
+    const starting = i.status !== "in_progress";
+    const now = nowHHMM();
+    const previousItems = ops.items;
+    const items = starting ? startItem(ops.items, i.id, now) : finishItem(ops.items, i.id, now);
+    setOps({ ...ops, items });
+
+    const minutes = lateBy(i, starting ? "start" : "end", now);
+    if (starting ? minutes < 3 : Math.abs(minutes) < 3) return;
+    const message = starting
+      ? `Started ${minutes} min late. Move the rest of the day?`
+      : minutes >= 0
+        ? `Ran ${minutes} min over. Move the rest of the day?`
+        : `Finished ${Math.abs(minutes)} min early. Move the rest of the day?`;
+    toast(message, {
+      duration: 10000,
+      action: {
+        label: "Move rest of day",
+        onClick: () => openRunningLate(i.id, minutes, starting ? "started-late" : "ran-over"),
+      },
+      cancel: {
+        label: "Undo",
+        onClick: () => setOps({ ...latestOps.current, items: previousItems }),
+      },
+    });
+  };
 
   const renderCell = (i: ProgrammeItem, mobile = false) => {
     const pause = isPause(i);
@@ -135,13 +173,19 @@ export function OpsRunOfShow({ ops, setOps }: { ops: OpsModel; setOps?: (m: OpsM
           </div>
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
             <span className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase ${statusTone[i.status]}`}>{STATUS_LABEL[i.status]}</span>
+            {i.actualStart && <span className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[9px] font-semibold text-secondary-foreground">Started {i.actualStart}</span>}
+            {i.actualEnd && <span className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[9px] font-semibold text-secondary-foreground">Ended {i.actualEnd}</span>}
             {i.pinned && <span className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[9px] font-semibold text-secondary-foreground">Pinned{i.start ? ` ${i.start}` : ""}</span>}
           </div>
         </button>
 
         {setOps && <div className="no-print flex flex-wrap items-center gap-2 border-t border-border/60 px-2 py-1">
-          <Button variant="outline" size="sm" className="min-h-11 text-xs" onClick={() => setLateItemId(i.id)}><Clock className="h-4 w-4" />Running late?</Button>
+          <Button variant="outline" size="sm" className="min-h-11 text-xs" onClick={() => openRunningLate(i.id)}><Clock className="h-4 w-4" />Running late?</Button>
           <Button variant={i.pinned ? "secondary" : "outline"} size="sm" className="min-h-11 text-xs" aria-pressed={!!i.pinned} title="Fixed start" onClick={() => setOps({ ...ops, items: ops.items.map(item => item.id === i.id ? { ...item, pinned: !item.pinned } : item) })}><Pin className="h-4 w-4" fill={i.pinned ? "currentColor" : "none"} />{i.pinned ? "Fixed start · on" : "Fixed start"}</Button>
+          {i.status !== "complete" && <Button variant="outline" size="sm" className="min-h-11 text-xs" onClick={() => logActualTime(i)}>
+            {i.status === "in_progress" ? <><Check className="h-4 w-4" />Done</> : <><Play className="h-4 w-4" />Start now</>}
+          </Button>}
+          {i.status === "complete" && <button type="button" className="min-h-11 px-2 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" onClick={() => setOps({ ...latestOps.current, items: clearActuals(latestOps.current.items, i.id) })}>Undo</button>}
         </div>}
 
         {!pause && (
@@ -319,15 +363,28 @@ export function OpsRunOfShow({ ops, setOps }: { ops: OpsModel; setOps?: (m: OpsM
           {items.length ? renderSchedule(buildBands(items), setups.filter(s => s.toItemIds.some(id => items.some(i => i.id === id)))) : <p className="text-sm text-muted-foreground">No programme items in this part.</p>}
         </section>)}
       </div>
-      {setOps && lateItemId && <RunningLateDialog key={lateItemId} items={ops.items} itemId={lateItemId} hardStop={hardStops[ops.items.find(i => i.id === lateItemId)?.day ?? 1] ?? ""} onClose={() => setLateItemId(null)} onApply={result => {
-        const previousItems = ops.items;
-        setOps({ ...ops, items: result.items });
-        setLateItemId(null);
-        toast(`Moved ${result.movedIds.length} items.`, {
-          duration: 10000,
-          action: { label: "Undo", onClick: () => setOps({ ...latestOps.current, items: previousItems }) },
-        });
-      }} />}
+      {setOps && lateRequest && <RunningLateDialog
+        key={`${lateRequest.itemId}-${lateRequest.initialMinutes ?? "default"}-${lateRequest.initialMode ?? "default"}`}
+        items={ops.items}
+        itemId={lateRequest.itemId}
+        hardStop={hardStops[ops.items.find(i => i.id === lateRequest.itemId)?.day ?? 1] ?? ""}
+        initialMinutes={lateRequest.initialMinutes}
+        initialMode={lateRequest.initialMode}
+        onClose={() => setLateRequest(null)}
+        onApply={result => {
+          const previousItems = ops.items;
+          const wasInProgress = previousItems.find(i => i.id === lateRequest.itemId)?.status === "in_progress";
+          const items = wasInProgress
+            ? result.items.map(item => item.id === lateRequest.itemId ? { ...item, status: "in_progress" as const } : item)
+            : result.items;
+          setOps({ ...ops, items });
+          setLateRequest(null);
+          toast(`Moved ${result.movedIds.length} items.`, {
+            duration: 10000,
+            action: { label: "Undo", onClick: () => setOps({ ...latestOps.current, items: previousItems }) },
+          });
+        }}
+      />}
     </div>
   );
 }

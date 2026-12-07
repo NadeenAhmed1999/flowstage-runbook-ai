@@ -31,15 +31,17 @@ export function previewShift(items: ProgrammeItem[], options: ShiftOptions): Shi
   return result;
 }
 
-export function RunningLateDialog({ items, itemId, hardStop, onClose, onApply }: {
+export function RunningLateDialog({ items, itemId, hardStop, initialMinutes = 15, initialMode = "ran-over", onClose, onApply }: {
   items: ProgrammeItem[];
   itemId: string;
   hardStop: string;
+  initialMinutes?: number;
+  initialMode?: ShiftMode;
   onClose: () => void;
   onApply: (result: Extract<ShiftResult, { ok: true }>) => void;
 }) {
-  const [minutes, setMinutes] = useState("15");
-  const [mode, setMode] = useState<ShiftMode>("ran-over");
+  const [minutes, setMinutes] = useState(String(initialMinutes));
+  const [mode, setMode] = useState<ShiftMode>(initialMode);
   const [absorb, setAbsorb] = useState(false);
   const [trim, setTrim] = useState(false);
   const [ignorePins, setIgnorePins] = useState(false);

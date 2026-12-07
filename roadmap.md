@@ -1,5 +1,9 @@
 # FlowStage roadmap
 
+## Current: live log only
+- [x] Actual start/end helpers, row controls/chips/Undo, threshold toasts and prefilled existing shift dialog
+- [x] Saved event/draft/backup round-trips; 208 tests and typecheck; 390px main tab and 1280px full document checks with no network writes
+
 ## Current: Running late only
 - [x] Supplied shift helper/tests, optional item pin, and JSON persistence compatibility
 - [x] Run-of-show dialog, cuts/shortfall preview, confirmed pin override, latest-end limit, draft updates and Undo
