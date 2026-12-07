@@ -21,7 +21,7 @@ export const Route = createFileRoute("/app/run-of-show")({
 });
 
 function AppRunOfShow() {
-  const { event, ops, reset } = useEvent();
+  const { event, ops, setOps, reset } = useEvent();
   const rows = buildTimeline(event);
   const dateRange = formatOverviewDateRange(event);
 
@@ -73,8 +73,8 @@ function AppRunOfShow() {
                   secondary={<Button type="button" variant="link" className="min-h-11" onClick={reset}>Use the sample</Button>}
                 />
               ) : (
-                ops.parts.length > 1 ? <OpsRunOfShow ops={ops} /> : <>
-                  <div className="md:hidden"><OpsRunOfShow ops={ops} /></div>
+                ops.parts.length > 1 ? <OpsRunOfShow ops={ops} setOps={setOps} /> : <>
+                  <div className="md:hidden"><OpsRunOfShow ops={ops} setOps={setOps} /></div>
                   <div className="hidden min-w-[700px] md:block"><TimelineTable rows={rows} /></div>
                 </>
               )}

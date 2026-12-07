@@ -61,8 +61,8 @@ export function RunningLateDialog({ items, itemId, hardStop, onClose, onApply }:
   return <Dialog open onOpenChange={open => { if (!open) onClose(); }}>
     <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-md p-4">
       <DialogHeader>
-        <DialogTitle>Running late?</DialogTitle>
-        <DialogDescription className="pr-5">{target?.title ?? "Item no longer available"} · Day {target?.day}</DialogDescription>
+        <DialogTitle>{target?.title ?? "Item"} ran late?</DialogTitle>
+        <DialogDescription className="pr-5">Moves everything after it on this day. Fixed starts stay put.</DialogDescription>
       </DialogHeader>
       <div className="space-y-3">
         <label className="block space-y-1 text-sm" htmlFor="shift-minutes"><span>Minutes</span>

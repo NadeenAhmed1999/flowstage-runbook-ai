@@ -133,12 +133,15 @@ export function OpsRunOfShow({ ops, setOps }: { ops: OpsModel; setOps?: (m: OpsM
             </div>
             <p className={`mt-0.5 text-sm font-semibold leading-snug ${pause ? "text-muted-foreground" : "text-foreground"}`}>{i.title}</p>
           </div>
-          <span className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase ${statusTone[i.status]}`}>{STATUS_LABEL[i.status]}</span>
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
+            <span className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase ${statusTone[i.status]}`}>{STATUS_LABEL[i.status]}</span>
+            {i.pinned && <span className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[9px] font-semibold text-secondary-foreground">Pinned{i.start ? ` ${i.start}` : ""}</span>}
+          </div>
         </button>
 
-        {setOps && <div className="no-print flex flex-wrap items-center gap-1 border-t border-border/60 px-2">
-          <Button variant="ghost" size="sm" className="min-h-11 text-xs" onClick={() => setLateItemId(i.id)}><Clock className="h-3.5 w-3.5" />Running late?</Button>
-          <Button variant={i.pinned ? "secondary" : "ghost"} size="sm" className="min-h-11 text-xs" aria-pressed={!!i.pinned} title="Fixed start" onClick={() => setOps({ ...ops, items: ops.items.map(item => item.id === i.id ? { ...item, pinned: !item.pinned } : item) })}><Pin className="h-3.5 w-3.5" />Fixed start</Button>
+        {setOps && <div className="no-print flex flex-wrap items-center gap-2 border-t border-border/60 px-2 py-1">
+          <Button variant="outline" size="sm" className="min-h-11 text-xs" onClick={() => setLateItemId(i.id)}><Clock className="h-4 w-4" />Running late?</Button>
+          <Button variant={i.pinned ? "secondary" : "outline"} size="sm" className="min-h-11 text-xs" aria-pressed={!!i.pinned} title="Fixed start" onClick={() => setOps({ ...ops, items: ops.items.map(item => item.id === i.id ? { ...item, pinned: !item.pinned } : item) })}><Pin className="h-4 w-4" fill={i.pinned ? "currentColor" : "none"} />{i.pinned ? "Fixed start · on" : "Fixed start"}</Button>
         </div>}
 
         {!pause && (
