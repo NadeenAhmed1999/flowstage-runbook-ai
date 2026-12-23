@@ -336,14 +336,14 @@ function GeneratePage() {
         {/* Sticky CTA */}
         <div className="sticky bottom-0 -mx-6 border-t border-border bg-background/90 px-6 py-4 backdrop-blur-md no-print">
           <div className="flex items-center justify-between gap-4">
-            <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">
-              ← Back to home
+            <Link to="/" className="whitespace-nowrap text-sm text-muted-foreground hover:text-foreground">
+              ← Back
             </Link>
             <button
               type="submit"
-              className="rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground shadow-sm hover:bg-accent/90 transition-colors"
+              className="whitespace-nowrap rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground shadow-sm hover:bg-accent/90 transition-colors"
             >
-              Generate run-of-show →
+              Generate →
             </button>
           </div>
         </div>

@@ -21,8 +21,8 @@ export function DraftGuard() {
       const d = parseDraft(localStorage.getItem(DRAFT_KEY));
       if (d) {
         setEvent(d.event);
-        restoreSavedLink(d.savedId);
-        setRestored(true);
+        restoreSavedLink(d.savedId, d.saved ? snapshotOf(d.event) : null);
+        setRestored(!d.saved);
       }
     } catch { /* storage unavailable */ }
     ready.current = true;
@@ -35,7 +35,9 @@ export function DraftGuard() {
     if (!ready.current) return;
     const t = setTimeout(() => {
       try {
-        if (dirty.current) localStorage.setItem(DRAFT_KEY, serializeDraft(event, getSavedState().savedId));
+        // A saved event stays on the device too, so a reload reopens it instead of the sample.
+        const linked = getSavedState().savedId;
+        if (dirty.current || linked) localStorage.setItem(DRAFT_KEY, serializeDraft(event, linked, !dirty.current));
         else localStorage.removeItem(DRAFT_KEY);
       } catch { /* quota or private mode */ }
     }, 500);

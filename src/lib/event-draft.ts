@@ -50,20 +50,22 @@ const payloadSchema = z.object({ title: z.string(), eventMeta: metaSchema, ops: 
 
 export type Draft = EventPayload & { savedId: string | null };
 
-export function serializeDraft(e: EventData, savedId: string | null): string {
-  return JSON.stringify({ v: 1, savedId, ...payloadOf(e) });
+/** `saved` marks a draft that matched the account copy when written, so a reload does not count it as unsaved. */
+export function serializeDraft(e: EventData, savedId: string | null, saved = false): string {
+  return JSON.stringify({ v: 1, savedId, ...(saved && savedId ? { saved: true } : {}), ...payloadOf(e) });
 }
 
 /** Returns null for missing, corrupt or seed-identical drafts. */
-export function parseDraft(raw: string | null): { event: EventData; savedId: string | null } | null {
+export function parseDraft(raw: string | null): { event: EventData; savedId: string | null; saved: boolean } | null {
   if (!raw) return null;
   try {
-    const obj = JSON.parse(raw) as { savedId?: unknown };
+    const obj = JSON.parse(raw) as { savedId?: unknown; saved?: unknown };
     const p = payloadSchema.safeParse(obj);
     if (!p.success) return null;
     const event = eventFromSaved(p.data.eventMeta as EventMeta, p.data.ops as unknown as OpsModel);
     if (snapshotOf(event) === seedSnapshot()) return null;
-    return { event, savedId: typeof obj.savedId === "string" ? obj.savedId : null };
+    const savedId = typeof obj.savedId === "string" ? obj.savedId : null;
+    return { event, savedId, saved: obj.saved === true && savedId !== null };
   } catch {
     return null;
   }

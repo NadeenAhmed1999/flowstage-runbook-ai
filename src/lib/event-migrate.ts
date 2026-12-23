@@ -97,6 +97,7 @@ export function legacyToOps(event: EventData, base?: OpsModel): OpsModel {
       chairs: prev.chairs,
       expectedAttendance: prev.expectedAttendance,
       track: prev.track,
+      ...(prev.pinned !== undefined ? { pinned: prev.pinned } : {}),
       ...(prev.actualStart !== undefined ? { actualStart: prev.actualStart } : {}),
       ...(prev.actualEnd !== undefined ? { actualEnd: prev.actualEnd } : {}),
     } : {};

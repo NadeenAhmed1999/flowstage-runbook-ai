@@ -3,7 +3,8 @@ import { partNameFor } from "@/lib/event-parts";
 import { InlineError } from "@/components/ui/inline-error";
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { FileSpreadsheet, FileText } from "lucide-react";
+import { ChevronDown, Download, FileSpreadsheet } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useServerFn } from "@tanstack/react-start";
 import { useEvent } from "@/components/event-context";
 import { SaveControls } from "@/components/app-shell/save-controls";
@@ -200,7 +201,7 @@ function RunOfShowPage() {
   const startTime = rows[0]?.time ?? "—";
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-12">
+    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       {/* Toolbar */}
       <div className="no-print mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -209,58 +210,45 @@ function RunOfShowPage() {
           </p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-navy">{event.name}</h1>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-3">
           <SaveControls />
-          <Link
-            to="/app/new"
-            className="rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-all hover:border-accent/30 hover:bg-surface"
-          >
-            ← Back to edit
-          </Link>
-          <button
-            type="button"
-            onClick={handleGenerate}
-            disabled={loading}
-            className="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground shadow-sm transition-all hover:bg-accent/90 hover:shadow-md hover:-translate-y-px active:translate-y-0 disabled:opacity-60 disabled:hover:translate-y-0"
-          >
-            {loading ? (
-              <>
-                <span className="h-3 w-3 animate-spin rounded-full border-2 border-accent-foreground/40 border-t-accent-foreground" />
-                Generating…
-              </>
-            ) : (
-              <>✶ {runSheet ? "Regenerate" : "Generate"} run sheet</>
-            )}
-          </button>
-          <Link
-            to="/app/import"
-            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-all hover:border-accent/30 hover:bg-surface"
-          >
-            <FileSpreadsheet className="h-4 w-4" />
-            Import
-          </Link>
-          <button
-            type="button"
-            onClick={() => exportEventToExcel(event)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-all hover:border-accent/30 hover:bg-surface"
-          >
-            Export Excel
-          </button>
-          <button
-            type="button"
-            onClick={() => void exportEventToWord(event, runSheet)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-all hover:border-accent/30 hover:bg-surface"
-          >
-            <FileText className="h-4 w-4" />
-            Export Word
-          </button>
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-all hover:border-accent/30 hover:bg-surface"
-          >
-            <span>Export PDF</span>
-          </button>
+          <div className="grid grid-cols-[repeat(4,auto)] gap-1.5 sm:contents" data-testid="doc-actions">
+            <Link to="/app/new" className="inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-md border border-border bg-background px-1.5 text-[11px] font-medium text-foreground transition-all hover:border-accent/30 hover:bg-surface sm:min-h-0 sm:gap-1.5 sm:px-4 sm:py-2 sm:text-sm">
+              <span className="hidden sm:inline">←</span> Back to edit
+            </Link>
+            <button
+              type="button"
+              onClick={handleGenerate}
+              disabled={loading}
+              className="inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-md bg-accent px-1.5 text-[11px] font-semibold text-accent-foreground shadow-sm transition-all hover:bg-accent/90 hover:shadow-md hover:-translate-y-px active:translate-y-0 disabled:opacity-60 disabled:hover:translate-y-0 sm:min-h-0 sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
+            >
+              {loading ? (
+                <>
+                  <span className="h-3 w-3 animate-spin rounded-full border-2 border-accent-foreground/40 border-t-accent-foreground" />
+                  Generating…
+                </>
+              ) : runSheet ? "Refresh AI summary" : "AI summary"}
+            </button>
+            <Link to="/app/import" className="inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-md border border-border bg-background px-1.5 text-[11px] font-medium text-foreground transition-all hover:border-accent/30 hover:bg-surface sm:min-h-0 sm:gap-1.5 sm:px-4 sm:py-2 sm:text-sm">
+              <FileSpreadsheet className="hidden h-4 w-4 sm:block" />
+              Import
+            </Link>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button type="button" className="inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-md border border-border bg-background px-1.5 text-[11px] font-medium text-foreground transition-all hover:border-accent/30 hover:bg-surface sm:min-h-0 sm:gap-1.5 sm:px-4 sm:py-2 sm:text-sm">
+                  <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                  Export
+                  <ChevronDown className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem className="min-h-11" onClick={() => exportEventToExcel(event)}>Excel (.xlsx)</DropdownMenuItem>
+                <DropdownMenuItem className="min-h-11" onClick={() => void exportEventToWord(event, runSheet)}>Word (.docx)</DropdownMenuItem>
+                <DropdownMenuItem className="min-h-11" onClick={() => window.print()}>PDF (print)</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+          {!runSheet && <p className="text-xs text-muted-foreground sm:basis-full sm:text-right">Optional: adds an AI summary and timeline.</p>}
         </div>
       </div>
 
@@ -292,7 +280,7 @@ function RunOfShowPage() {
 
       {!runSheet && !loading && !error && (
         <div className="no-print mb-6 rounded-sm border border-dashed border-border bg-surface p-4 text-sm text-muted-foreground">
-          AI summary and timeline: Not generated yet. Press "Generate run sheet" to create them.
+          AI summary and timeline: Not generated yet. Press "AI summary" to create them.
         </div>
       )}
 

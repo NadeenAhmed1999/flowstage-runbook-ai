@@ -33,9 +33,9 @@ export function resetSavedEvent() {
   setState({ savedId: null, status: "idle", error: null, savedSnapshot: null });
 }
 
-/** Restore the saved link from a device draft (snapshot unknown, so it counts as unsaved). */
-export function restoreSavedLink(savedId: string | null) {
-  setState({ savedId, status: "idle", error: null, savedSnapshot: null });
+/** Restore the saved link from a device draft. Without a snapshot it counts as unsaved. */
+export function restoreSavedLink(savedId: string | null, savedSnapshot: string | null = null) {
+  setState({ savedId, status: savedSnapshot ? "saved" : "idle", error: null, savedSnapshot });
 }
 
 export function getSavedState() {
