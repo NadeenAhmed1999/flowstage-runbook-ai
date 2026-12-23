@@ -1,9 +1,23 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
+import { toast } from "sonner";
 import { useEvent } from "@/components/event-context";
+import { useAuthState, useCurrentPath } from "@/components/app-shell/account-menu";
 import { getSavedState, resetSavedEvent, restoreSavedLink, useSavedEvent } from "@/hooks/use-saved-event";
 import { DRAFT_KEY, parseDraft, seedSnapshot, serializeDraft, snapshotOf } from "@/lib/event-draft";
+import { SAVE_FAILED_MESSAGE } from "@/lib/event-store";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
+/** Wording of the restored-edits banner; the secondary action depends on whether the event was ever saved. */
+export const DRAFT_BANNER = {
+  message: "Your latest edits were restored. They are only on this device and not saved to your account yet.",
+  confirm: "Remove these edits and go back to the last saved version?",
+  secondary: (savedId: string | null) => (savedId ? "Undo my edits" : "Start over"),
+};
 
 /**
  * Keeps the in-progress event on this device: restores it after mount (SSR-safe),
@@ -11,8 +25,12 @@ import { Button } from "@/components/ui/button";
  */
 export function DraftGuard() {
   const { event, reset, setEvent } = useEvent();
-  const { savedId, savedSnapshot } = useSavedEvent();
+  const { savedId, savedSnapshot, save, load, status } = useSavedEvent();
+  const { userId } = useAuthState();
+  const nextPath = useCurrentPath();
+  const navigate = useNavigate();
   const [restored, setRestored] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const ready = useRef(false);
   const dirty = useRef(false);
 
@@ -55,19 +73,68 @@ export function DraftGuard() {
   }, []);
 
   if (!restored) return null;
+
+  async function onSave() {
+    if (!userId) {
+      void navigate({ to: "/auth", search: { next: nextPath } });
+      return;
+    }
+    try {
+      await save();
+      toast.success("Event saved");
+      setRestored(false);
+    } catch {
+      toast.error(SAVE_FAILED_MESSAGE);
+    }
+  }
+
+  async function onRemoveEdits() {
+    setConfirming(false);
+    if (savedId) {
+      try {
+        await load(savedId);
+      } catch {
+        toast.error("Couldn't load the last saved version. Your edits are still on this device.");
+        return;
+      }
+    } else {
+      try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
+      dirty.current = false;
+      reset();
+      resetSavedEvent();
+    }
+    setRestored(false);
+  }
+
   return (
-    <div role="status" className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-center gap-2 rounded-md border border-border bg-background px-3 py-2 text-xs text-navy shadow-md md:bottom-4">
-      <span className="flex-1">Restored your unsaved draft</span>
-      <Button type="button" variant="outline" className="min-h-11 text-xs" onClick={() => {
-        try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
-        dirty.current = false;
-        reset();
-        resetSavedEvent();
-        setRestored(false);
-      }}>Discard draft</Button>
-      <Button type="button" variant="ghost" size="icon" className="h-11 w-11" aria-label="Dismiss" onClick={() => setRestored(false)}>
-        <X className="h-4 w-4" />
-      </Button>
-    </div>
+    <>
+      <div role="status" className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-md border border-border bg-background p-3 text-xs text-navy shadow-md md:bottom-4">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+          <p className="min-w-0 leading-relaxed">{DRAFT_BANNER.message}</p>
+          <Button type="button" variant="ghost" size="icon" className="-mr-1 -mt-1 h-11 w-11 shrink-0" aria-label="Dismiss" onClick={() => setRestored(false)}>
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Button type="button" className="min-h-11 text-xs" disabled={status === "saving"} onClick={() => void onSave()}>
+            {status === "saving" ? "Saving…" : "Save"}
+          </Button>
+          <Button type="button" variant="outline" className="min-h-11 text-xs" onClick={() => setConfirming(true)}>
+            {DRAFT_BANNER.secondary(savedId)}
+          </Button>
+        </div>
+      </div>
+      <AlertDialog open={confirming} onOpenChange={setConfirming}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-base">{DRAFT_BANNER.confirm}</AlertDialogTitle>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="gap-2">
+            <AlertDialogCancel className="min-h-11">Keep my edits</AlertDialogCancel>
+            <AlertDialogAction className="min-h-11" onClick={() => void onRemoveEdits()}>{DRAFT_BANNER.secondary(savedId)}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }

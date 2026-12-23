@@ -1,3 +1,5 @@
+import { GenerateAiSummaryButton } from "@/components/document/ai-summary-button";
+import type { AiSummaryControl } from "@/hooks/use-ai-summary";
 import type { ReadinessReport, ReadinessCategory, ReadinessRisk } from "@/lib/readiness-score.functions";
 import { AlertTriangle, CheckCircle2, ShieldAlert, Gauge } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -47,7 +49,10 @@ export function ReadinessScorePanel({
   loading,
   error,
   onRun,
+  summary,
 }: {
+  /** Present only while the AI summary is missing. */
+  summary?: AiSummaryControl | undefined;
   report: ReadinessReport | null;
   loading: boolean;
   error: string | null;
@@ -67,16 +72,16 @@ export function ReadinessScorePanel({
                 loading ? "animate-pulse bg-accent" : report ? STATUS_META[report.status].dot : "bg-muted-foreground"
               }`}
             />
-            {loading ? "Calculating" : report ? "Live" : "Offline"}
+            {loading ? "Calculating" : report ? "Live" : "Not calculated yet"}
           </span>
         </div>
         <button
           type="button"
           onClick={onRun}
           disabled={loading}
-          className="rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-surface disabled:opacity-60"
+          className="inline-flex min-h-10 items-center rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-surface disabled:opacity-60"
         >
-          {loading ? "Scoring…" : report ? "Re-score" : "Update readiness"}
+          {loading ? "Scoring…" : report ? "Update readiness" : "Calculate readiness"}
         </button>
       </header>
 
@@ -135,7 +140,12 @@ export function ReadinessScorePanel({
         )}
 
         {!loading && !report && !error && (
-          <EmptyState icon={Gauge} title="Not calculated" description="Score will calculate once the run sheet is generated." />
+          <EmptyState
+            icon={Gauge}
+            title="Not calculated yet"
+            description={summary ? "Generate the AI summary first so the score can take it into account, or calculate readiness now." : "Press Calculate readiness to score this event."}
+            action={summary ? <GenerateAiSummaryButton summary={summary} /> : undefined}
+          />
         )}
       </div>
     </section>

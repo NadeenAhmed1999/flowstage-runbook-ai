@@ -43,13 +43,15 @@ export function useAuthState() {
   return { userId, email, ready };
 }
 
-export function AccountMenu() {
+/** signedOutLink=false hides the signed-out "Sign in" link where the page already offers "Sign in to save". */
+export function AccountMenu({ signedOutLink = true }: { signedOutLink?: boolean } = {}) {
   const { userId, email, ready } = useAuthState();
   const nextPath = useCurrentPath();
 
   if (!ready) return <span aria-label="Loading account" className="block h-11 w-11" />;
 
   if (!userId) {
+    if (!signedOutLink) return null;
     return (
       <Link
         to="/auth"

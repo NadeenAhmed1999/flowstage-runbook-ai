@@ -252,8 +252,8 @@ function ImportPage() {
                       inline.
                     </li>
                     <li className="flex gap-2">
-                      <span className="font-mono text-accent">3.</span> FlowStage generates the run
-                      sheet, Smart Review and Readiness Score automatically.
+                      <span className="font-mono text-accent">3.</span> Open the run-of-show. The AI
+                      summary, AI review and readiness score run when you ask for them.
                     </li>
                   </ol>
                 </section>

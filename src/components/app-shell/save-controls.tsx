@@ -47,7 +47,7 @@ export function SaveControls() {
   const backup = (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" className={btn} aria-label="Backup">
+        <Button type="button" variant="outline" className={btn} aria-label="Download a backup file" title="Download a backup file">
           <Download className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Backup</span>
         </Button>
       </DropdownMenuTrigger>

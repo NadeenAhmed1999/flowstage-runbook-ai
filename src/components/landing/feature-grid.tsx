@@ -12,7 +12,7 @@ const PILLARS = [
     label: "Operational Intelligence",
     tile: "bg-accent",
     items: [
-      { title: "Smart Review", body: "Pre-show gap analysis flags timing, AV, sponsor, and rehearsal risks." },
+      { title: "AI review", body: "Pre-show gap analysis flags timing, AV, sponsor, and rehearsal risks." },
       { title: "Event Readiness Score", body: "0–100 score across 10 operational categories with top risks surfaced." },
       { title: "AI Risk Detection", body: "Automatic identification of missing details, tight transitions, and coverage gaps." },
     ],

@@ -59,7 +59,7 @@ export function SmartReviewPanel({ review, loading, error, onRun }: Props) {
           </span>
           <div>
             <p className="font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-accent">
-              Smart Review
+              AI review
             </p>
             <h3 className="text-sm font-semibold text-navy">Pre-show readiness analysis</h3>
           </div>
@@ -78,7 +78,7 @@ export function SmartReviewPanel({ review, loading, error, onRun }: Props) {
             type="button"
             onClick={onRun}
             disabled={loading}
-            className="no-print inline-flex items-center gap-2 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-surface disabled:opacity-60"
+            className="no-print inline-flex min-h-10 items-center gap-2 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-surface disabled:opacity-60"
           >
             {loading ? (
               <>
@@ -86,7 +86,7 @@ export function SmartReviewPanel({ review, loading, error, onRun }: Props) {
                 Analyzing…
               </>
             ) : (
-              <>✶ {review ? "Re-run review" : "Run smart review"}</>
+              <>✶ {review ? "Re-run review" : "Run AI review"}</>
             )}
           </button>}
         </div>
@@ -111,7 +111,7 @@ export function SmartReviewPanel({ review, loading, error, onRun }: Props) {
           <EmptyState
             icon={ShieldCheck}
             title="Not run yet"
-            action={<Button type="button" className="min-h-11" onClick={onRun}>Run smart review</Button>}
+            action={<Button type="button" className="min-h-11" onClick={onRun}>Run AI review</Button>}
           />
         )}
 

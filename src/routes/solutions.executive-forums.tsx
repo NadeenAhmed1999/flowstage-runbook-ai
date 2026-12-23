@@ -23,7 +23,7 @@ export const Route = createFileRoute("/solutions/executive-forums")({
       outcomes={[
         { title: "Protocol codified per component", body: "VIP dinners, opening ceremonies, and press moments come with suggested protocol checklists." },
         { title: "Executive summary briefings", body: "One-page briefs generated on demand for chair, board, and senior sponsors." },
-        { title: "Ops discipline supported by AI", body: "Smart Review can flag recording, media, or arrival gaps when you run it before the day." },
+        { title: "Ops discipline supported by AI", body: "AI review can flag recording, media, or arrival gaps when you run it before the day." },
       ]}
     />
   ),

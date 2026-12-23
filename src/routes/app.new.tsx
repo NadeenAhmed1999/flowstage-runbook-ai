@@ -268,6 +268,7 @@ function GeneratePage() {
           action={
             <button
               type="button"
+              className="inline-flex min-h-10 items-center font-semibold"
               onClick={() =>
                 update("sponsors", [
                   ...event.sponsors,
@@ -307,7 +308,7 @@ function GeneratePage() {
                 />
                 <button
                   type="button"
-                  className="text-xs font-medium text-muted-foreground hover:text-destructive"
+                  className="inline-flex min-h-10 items-center px-2 text-xs font-medium text-muted-foreground hover:text-destructive"
                   onClick={() =>
                     update(
                       "sponsors",
@@ -336,7 +337,7 @@ function GeneratePage() {
         {/* Sticky CTA */}
         <div className="sticky bottom-0 -mx-6 border-t border-border bg-background/90 px-6 py-4 backdrop-blur-md no-print">
           <div className="flex items-center justify-between gap-4">
-            <Link to="/" className="whitespace-nowrap text-sm text-muted-foreground hover:text-foreground">
+            <Link to="/" className="inline-flex min-h-10 items-center whitespace-nowrap text-sm text-muted-foreground hover:text-foreground">
               ← Back
             </Link>
             <button
@@ -415,6 +416,7 @@ function PeopleSection({
       action={
         <button
           type="button"
+          className="inline-flex min-h-10 items-center font-semibold"
           onClick={() => onChange([...people, { id: newId(), name: "", role: "" }])}
         >
           + Add {title.toLowerCase().slice(0, -1)}
@@ -446,7 +448,7 @@ function PeopleSection({
             />
             <button
               type="button"
-              className="text-xs font-medium text-muted-foreground hover:text-destructive"
+              className="inline-flex min-h-10 items-center px-2 text-xs font-medium text-muted-foreground hover:text-destructive"
               onClick={() => onChange(people.filter((x) => x.id !== p.id))}
             >
               Remove

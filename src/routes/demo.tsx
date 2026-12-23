@@ -8,6 +8,7 @@ import { ConflictsPanel } from "@/components/document/conflicts-panel";
 import { sampleOps, SAMPLE_META } from "@/lib/sample-summit-event";
 import { buildBands, deriveSetupBlocks } from "@/lib/ops-schedule";
 import { detectConflicts } from "@/lib/conflicts";
+import { formatOverviewDateRange } from "@/lib/overview-summary";
 import type { OpsModel } from "@/lib/event-model";
 
 export const Route = createFileRoute("/demo")({
@@ -60,7 +61,7 @@ function DemoPage() {
 
       <header className="mb-8">
         <p className="font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-accent">
-          {SAMPLE_META.type} · 02–03 December 2026
+          {SAMPLE_META.type} · {formatOverviewDateRange(SAMPLE_META, "en-GB")}
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-navy sm:text-4xl">{SAMPLE_META.name}</h1>
         <div className="mt-6 grid gap-3 sm:grid-cols-4">

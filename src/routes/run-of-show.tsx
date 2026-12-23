@@ -1,10 +1,10 @@
 import { friendlyAiError } from "@/lib/ai-errors";
-import { partNameFor } from "@/lib/event-parts";
 import { InlineError } from "@/components/ui/inline-error";
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronDown, Download, FileSpreadsheet } from "lucide-react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { FileSpreadsheet } from "lucide-react";
+import { ExportMenu } from "@/components/document/export-menu";
+import { useAiSummary } from "@/hooks/use-ai-summary";
 import { useServerFn } from "@tanstack/react-start";
 import { useEvent } from "@/components/event-context";
 import { SaveControls } from "@/components/app-shell/save-controls";
@@ -17,9 +17,6 @@ import { SmartReviewPanel } from "@/components/document/smart-review";
 import { BriefingCenter } from "@/components/document/briefing-center";
 import { ReadinessScorePanel } from "@/components/document/readiness-score";
 import { CopilotPanel } from "@/components/document/copilot-panel";
-import { generateRunSheet } from "@/lib/generate-run-sheet.functions";
-import { exportEventToExcel } from "@/lib/excel-io";
-import { exportEventToWord } from "@/lib/word-io";
 import { reviewRunSheet, type SmartReview } from "@/lib/smart-review.functions";
 import { scoreReadiness, type ReadinessReport } from "@/lib/readiness-score.functions";
 
@@ -45,13 +42,13 @@ export const Route = createFileRoute("/run-of-show")({
 });
 
 function RunOfShowPage() {
-  const { event, runSheet, setRunSheet, ops, setOps } = useEvent();
+  const { event, runSheet, ops, setOps } = useEvent();
   const operationsBrief = buildOperationsBrief(ops);
-  const generateFn = useServerFn(generateRunSheet);
+  const ai = useAiSummary();
+  const { loading, error, generate: handleGenerate } = ai;
+  const summary = runSheet ? undefined : ai;
   const reviewFn = useServerFn(reviewRunSheet);
   const scoreFn = useServerFn(scoreReadiness);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [review, setReview] = useState<SmartReview | null>(null);
   const [reviewLoading, setReviewLoading] = useState(false);
   const [reviewError, setReviewError] = useState<string | null>(null);
@@ -110,7 +107,7 @@ function RunOfShowPage() {
       const result = await reviewFn({ data: buildReviewInput() });
       setReview(result);
     } catch (e) {
-      setReviewError(friendlyAiError(e, "Couldn't run Smart Review. Try again.").message);
+      setReviewError(friendlyAiError(e, "Couldn't run the AI review. Try again.").message);
     } finally {
       setReviewLoading(false);
     }
@@ -125,56 +122,9 @@ function RunOfShowPage() {
       });
       setReadiness(result);
     } catch (e) {
-      setReadinessError(friendlyAiError(e, "Couldn't update readiness. Try again.").message);
+      setReadinessError(friendlyAiError(e, "Couldn't calculate readiness. Try again.").message);
     } finally {
       setReadinessLoading(false);
-    }
-  };
-
-  const handleGenerate = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const sheet = await generateFn({
-        data: {
-          eventName: event.name,
-          eventType: event.type,
-          eventDate: event.date,
-          eventEndDate: event.endDate,
-          sessions: event.sessions.map((s) => ({
-            title: s.title,
-            startTime: s.startTime,
-            durationMin: s.durationMin,
-            description: s.description,
-            day: s.day,
-            part: partNameFor(event.ops?.parts, s.partId),
-            speakers: s.speakerIds
-              .map((id) => event.speakers.find((p) => p.id === id))
-              .filter(Boolean)
-              .map((p) => `${p!.name} (${p!.role})`),
-            moderators: s.moderatorIds
-              .map((id) => event.moderators.find((p) => p.id === id))
-              .filter(Boolean)
-              .map((p) => `${p!.name} (${p!.role})`),
-          })),
-          breaks: event.breaks.map((b) => ({
-            label: b.label,
-            startTime: b.startTime,
-            durationMin: b.durationMin,
-            day: b.day,
-          })),
-          sponsors: event.sponsors.map((s) => ({ name: s.name, placement: s.placement })),
-          avRequirements: event.avRequirements,
-          templateGuidance: event.templateGuidance,
-          operationsBrief,
-        },
-
-      });
-      setRunSheet(sheet);
-    } catch (e) {
-      setError(friendlyAiError(e, "Couldn't generate the run sheet. Try again.").message);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -233,20 +183,7 @@ function RunOfShowPage() {
               <FileSpreadsheet className="hidden h-4 w-4 sm:block" />
               Import
             </Link>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button type="button" className="inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-md border border-border bg-background px-1.5 text-[11px] font-medium text-foreground transition-all hover:border-accent/30 hover:bg-surface sm:min-h-0 sm:gap-1.5 sm:px-4 sm:py-2 sm:text-sm">
-                  <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                  Export
-                  <ChevronDown className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem className="min-h-11" onClick={() => exportEventToExcel(event)}>Excel (.xlsx)</DropdownMenuItem>
-                <DropdownMenuItem className="min-h-11" onClick={() => void exportEventToWord(event, runSheet)}>Word (.docx)</DropdownMenuItem>
-                <DropdownMenuItem className="min-h-11" onClick={() => window.print()}>PDF (print)</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <ExportMenu event={event} runSheet={runSheet} className="inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-md border border-border bg-background px-1.5 text-[11px] font-medium text-foreground transition-all hover:border-accent/30 hover:bg-surface sm:min-h-0 sm:gap-1.5 sm:px-4 sm:py-2 sm:text-sm" />
           </div>
           {!runSheet && <p className="text-xs text-muted-foreground sm:basis-full sm:text-right">Optional: adds an AI summary and timeline.</p>}
         </div>
@@ -295,6 +232,7 @@ function RunOfShowPage() {
             loading={readinessLoading}
             error={readinessError}
             onRun={handleScore}
+            summary={summary}
           />
         </div>
       )}
@@ -323,7 +261,7 @@ function RunOfShowPage() {
 
       {(
         <div className="no-print mb-8">
-          <BriefingCenter event={event} runSheet={runSheet} />
+          <BriefingCenter event={event} runSheet={runSheet} summary={summary} />
         </div>
       )}
 

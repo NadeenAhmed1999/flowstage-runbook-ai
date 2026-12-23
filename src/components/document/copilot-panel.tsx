@@ -141,9 +141,9 @@ export function CopilotPanel({
           </div>
         </div>
         <div className="hidden items-center gap-3 text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:flex">
-          <Capsule label="Run sheet" on={Boolean(runSheet)} />
+          <Capsule label="AI summary" on={Boolean(runSheet)} />
           <Capsule label="Readiness" on={Boolean(readiness)} />
-          <Capsule label="Smart review" on={Boolean(smartReview)} />
+          <Capsule label="AI review" on={Boolean(smartReview)} />
         </div>
       </div>
 
@@ -155,7 +155,7 @@ export function CopilotPanel({
               <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
               <p className="text-sm leading-relaxed text-foreground">
                 I have full context on <span className="font-medium text-navy">{event.name}</span> —
-                its run sheet, readiness score, and smart-review findings. Ask me about risks,
+                its AI summary, readiness score, and AI review findings. Ask me about risks,
                 timing, talent coordination, or generate a briefing.
               </p>
             </div>

@@ -33,45 +33,45 @@ function AppRunOfShow() {
         primary="none"
         subtitle={`${event.type} · ${dateRange} · ${rows.length} cues`}
       />
-      <div className="flex-1 overflow-auto p-6">
+      <div className="min-w-0 flex-1 overflow-auto p-3 sm:p-6">
         <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[1fr_280px]">
-          <section className="rounded-lg border border-border bg-background">
-            <div className="flex items-center justify-between border-b border-border px-5 py-3">
-              <div>
+          <section className="min-w-0 rounded-lg border border-border bg-background">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border px-3 py-3 sm:px-5">
+              <div className="min-w-0">
                 <p className="font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-accent">
                   Run-of-show
                 </p>
                 <h2 className="mt-0.5 text-sm font-semibold text-navy">{event.name}</h2>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Link
                   to="/app/new"
-                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-surface"
+                  className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-surface"
                 >
                   <Pencil className="h-3.5 w-3.5" /> Edit
                 </Link>
                 <Link
                   to="/app/live"
-                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-surface"
+                  className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-surface"
                 >
                   <Radio className="h-3.5 w-3.5" /> Go live
                 </Link>
                 <Link
                   to="/run-of-show"
-                  className="inline-flex items-center gap-1.5 rounded-md bg-navy px-2.5 py-1.5 text-xs font-medium text-navy-foreground hover:bg-navy/90"
+                  className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-navy px-2.5 py-1.5 text-xs font-medium text-navy-foreground hover:bg-navy/90"
                 >
                   Full document <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-surface"
+                  className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-surface"
                 >
                   <Printer className="h-3.5 w-3.5" /> Print
                 </button>
               </div>
             </div>
-            <div className="overflow-x-auto p-5">
+            <div className="overflow-x-auto p-3 sm:p-5">
               {ops.items.length === 0 ? (
                 <EmptyState
                   title="No programme items"
@@ -87,7 +87,7 @@ function AppRunOfShow() {
             </div>
           </section>
 
-          <aside className="space-y-4">
+          <aside className="min-w-0 space-y-4">
             <Panel title="Show Vitals">
               <Row k="Date" v={dateRange} />
               <Row k="Type" v={event.type} />

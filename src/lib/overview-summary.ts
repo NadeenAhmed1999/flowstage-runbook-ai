@@ -19,7 +19,7 @@ function calendarDate(value: string): Date | null {
   return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : null;
 }
 
-export function formatOverviewDateRange(event: EventData, locale?: string): string {
+export function formatOverviewDateRange(event: { date: string; endDate?: string | undefined }, locale?: string): string {
   const start = calendarDate(event.date);
   const end = calendarDate(event.endDate ?? "");
   if (!start) return "Date not specified";

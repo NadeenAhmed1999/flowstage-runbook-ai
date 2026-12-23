@@ -1,15 +1,13 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, CalendarDays, FileDown, FileSpreadsheet, Pencil, Printer, Upload } from "lucide-react";
-import { toast } from "sonner";
+import { ArrowUpRight, CalendarDays, Pencil, Upload } from "lucide-react";
+import { ExportMenu } from "@/components/document/export-menu";
 import { AppTopbar } from "@/components/app-shell/topbar";
 import { ExampleDataBanner } from "@/components/app-shell/example-data-banner";
 import { useEvent } from "@/components/event-context";
 import { useSavedEvent } from "@/hooks/use-saved-event";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { exportEventToExcel } from "@/lib/excel-io";
-import { exportEventToWord } from "@/lib/word-io";
 import { formatOverviewDateRange, isExampleEvent, overviewSummary } from "@/lib/overview-summary";
 
 export const Route = createFileRoute("/app/")({
@@ -38,13 +36,6 @@ function Overview() {
     { label: "Breaks", value: summary.breaks },
     ...(summary.partCount > 1 ? [{ label: "Parts", value: summary.partCount }] : []),
   ];
-  const exportExcel = () => {
-    try { exportEventToExcel(event); } catch { toast.error("Could not export Excel. Please try again."); }
-  };
-  const exportWord = async () => {
-    if (!runSheet) return;
-    try { await exportEventToWord(event, runSheet); } catch { toast.error("Could not export Word. Please try again."); }
-  };
 
   return (
     <>
@@ -88,12 +79,7 @@ function Overview() {
                 </ul>
               </section>}
               <section className="space-y-2" aria-label="Event exports">
-                <div className="flex flex-wrap gap-2">
-                  <Button variant="outline" className="min-h-11" onClick={exportExcel}><FileSpreadsheet />Export Excel</Button>
-                  <Button variant="outline" className="min-h-11" disabled={!runSheet} aria-describedby={!runSheet ? "word-export-hint" : undefined} onClick={() => void exportWord()}><FileDown />Export Word</Button>
-                  <Button variant="outline" className="min-h-11" onClick={() => window.print()}><Printer />Print</Button>
-                </div>
-                {!runSheet && <p id="word-export-hint" className="text-xs text-muted-foreground">A run sheet is needed for Word export.</p>}
+                <ExportMenu event={event} runSheet={runSheet} align="start" className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-md border border-border bg-background px-4 text-sm font-medium text-foreground hover:bg-surface" />
               </section>
             </>
           )}

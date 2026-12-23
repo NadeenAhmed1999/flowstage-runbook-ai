@@ -198,7 +198,7 @@ export function OpsRunOfShow({ ops, setOps }: { ops: OpsModel; setOps?: (m: OpsM
                     key={s}
                     type="button"
                     onClick={() => setStatus(i.id, s)}
-                    className={`rounded border px-2 py-0.5 font-mono text-[10px] ${i.status === s ? "border-accent bg-accent/10 text-accent" : "border-border text-muted-foreground hover:bg-background"}`}
+                    className={`min-h-10 rounded border px-2 py-0.5 font-mono text-[10px] md:min-h-0 ${i.status === s ? "border-accent bg-accent/10 text-accent" : "border-border text-muted-foreground hover:bg-background"}`}
                   >
                     {STATUS_LABEL[s]}
                   </button>
@@ -272,15 +272,15 @@ export function OpsRunOfShow({ ops, setOps }: { ops: OpsModel; setOps?: (m: OpsM
       <div className="no-print flex flex-wrap items-center gap-2">
         <div className="flex flex-wrap gap-1 rounded-md border border-border p-0.5">
           {VIEWS.map((v) => (
-            <button key={v.id} type="button" onClick={() => setView(v.id)} className={`rounded px-2.5 py-1 text-xs font-medium ${view === v.id ? "bg-navy text-navy-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+            <button key={v.id} type="button" onClick={() => setView(v.id)} className={`min-h-10 rounded px-2.5 py-1 text-xs font-medium md:min-h-0 ${view === v.id ? "bg-navy text-navy-foreground" : "text-muted-foreground hover:text-foreground"}`}>
               {v.label}
             </button>
           ))}
         </div>
         {tracks.length > 0 && (
-          <div className="flex gap-1 rounded-md border border-border p-0.5">
+          <div className="flex flex-wrap gap-1 rounded-md border border-border p-0.5">
             {["all", ...tracks].map((t) => (
-              <button key={t} type="button" onClick={() => setTrack(t)} className={`rounded px-2.5 py-1 text-xs font-medium ${track === t ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+              <button key={t} type="button" onClick={() => setTrack(t)} className={`min-h-10 rounded px-2.5 py-1 text-xs font-medium md:min-h-0 ${track === t ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground"}`}>
                 {t === "all" ? "All tracks" : t}
               </button>
             ))}

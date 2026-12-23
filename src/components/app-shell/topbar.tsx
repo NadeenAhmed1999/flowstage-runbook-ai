@@ -17,7 +17,7 @@ export function AppTopbar({ title, subtitle, breadcrumb, primary = "new-event" }
         <h1 className="truncate text-base font-semibold tracking-tight text-navy">{title}</h1>
         {subtitle && <p className="hidden truncate text-xs text-muted-foreground md:block">{subtitle}</p>}
       </div>
-      <div className="shrink-0 lg:order-last"><AccountMenu /></div>
+      <div className="shrink-0 lg:order-last"><AccountMenu signedOutLink={false} /></div>
       <div className="col-span-2 flex shrink-0 items-center justify-end gap-2 lg:col-span-1 lg:ml-auto">
         <SaveControls />
         {primary === "new-event" && <Link

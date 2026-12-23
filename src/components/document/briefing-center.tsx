@@ -12,6 +12,8 @@ import type { RunSheet } from "@/lib/generate-run-sheet.functions";
 import type { EventData } from "@/components/event-context";
 import { labelTimelineParts, partAssignmentsBrief } from "@/lib/part-presentation";
 import { EmptyState } from "@/components/ui/empty-state";
+import { GenerateAiSummaryButton } from "@/components/document/ai-summary-button";
+import type { AiSummaryControl } from "@/hooks/use-ai-summary";
 import { Button } from "@/components/ui/button";
 
 type Channel = {
@@ -78,9 +80,12 @@ const EMPTY_STATE: ChannelState = { brief: null, loading: false, error: null };
 export function BriefingCenter({
   event,
   runSheet,
+  summary,
 }: {
   event: EventData;
   runSheet: RunSheet | null;
+  /** Present only while the AI summary is missing. */
+  summary?: AiSummaryControl | undefined;
 }) {
   const fn = useServerFn(generateBriefing);
   const [active, setActive] = useState<BriefingAudience>("speaker");
@@ -232,8 +237,10 @@ export function BriefingCenter({
               <EmptyState
                 icon={activeChannel.icon}
                 title="No briefs yet"
-                description={runSheet ? undefined : "Generate the run sheet first."}
-                action={<Button type="button" className="min-h-11" disabled={!runSheet} onClick={() => run(active)}>Generate brief</Button>}
+                description={runSheet ? undefined : "Generate the AI summary first."}
+                action={!runSheet && summary
+                  ? <GenerateAiSummaryButton summary={summary} />
+                  : <Button type="button" className="min-h-11" disabled={!runSheet} onClick={() => run(active)}>Generate brief</Button>}
               />
             )}
 

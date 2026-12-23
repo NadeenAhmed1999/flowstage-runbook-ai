@@ -18,7 +18,7 @@ const features = [
   "Event types and templates",
   "Multi-day and multi-part events",
   "Excel and Word import with editable review",
-  "Smart Review and readiness score",
+  "AI review and readiness score",
   "Briefing center",
   "Excel and Word export; print or PDF via browser print",
   "Save and open events with an account",
