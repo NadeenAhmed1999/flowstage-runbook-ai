@@ -1,5 +1,6 @@
 import type { PrimaryEventType } from "@/lib/event-components";
 import type { OpsModel, OpsModelV1 } from "@/lib/event-model";
+import type { StoredAiResults } from "@/lib/ai-results";
 import { eventFromOps, type EventData, type EventComponent, type Sponsor } from "@/components/event-context";
 
 /**
@@ -32,6 +33,16 @@ export function pickEventMeta(e: EventData): EventMeta {
     avRequirements: e.avRequirements,
     sponsors: e.sponsors ?? [],
     components: e.components ?? [],
+  };
+}
+
+/** The row written on Save. `aiResults` undefined leaves the stored AI results untouched; null clears them. */
+export function eventRowOf(input: { title: string; eventMeta: EventMeta; ops: OpsModel; aiResults?: StoredAiResults | null | undefined }) {
+  return {
+    title: input.title,
+    event_meta: input.eventMeta,
+    ops: input.ops,
+    ...(input.aiResults === undefined ? {} : { ai_results: input.aiResults }),
   };
 }
 

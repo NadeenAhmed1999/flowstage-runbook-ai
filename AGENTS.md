@@ -26,5 +26,6 @@
 - AI server functions use requireSupabaseAuth + limitedValidator (ai-limits); briefing/Copilot use generateValidatedJSON with lenient normalizers; UI maps failures via friendlyAiError. Why: signed-out/oversized calls never reach the model and failures stay readable.
 - Live actions (Start now/Done/Undo/Running late, Latest end) live only on /app/live via the shared useLiveActions hook and selectLiveView; the run-of-show plan view keeps only Fixed start and read-only chips. Why: planning stays uncluttered while day-of behaviour is unchanged.
 - The device draft also keeps a saved event (flagged `saved`, with its saved link) so a reload reopens it instead of the sample; only an unlinked seed-identical event clears the draft. Why: the saved link lives in memory only, so a refresh after Save used to drop the user back to the sample.
-- AI summary generation is the useAiSummary hook, called once per page and passed to in-place "Generate AI summary" buttons; exports use the shared ExportMenu. Why: one handler, one menu.
+- AI summary generation is the shared useAiSummary hook; exports use the shared ExportMenu. Why: one handler, one menu.
+- AI results live in event-context `ai` and save only to events.ai_results (ai-results helpers, per-result schedule hash); never in draft, backup or exports; stale ones show OutOfDate. Why: they survive reloads without leaving the account.
 - User-facing names are "AI summary", "AI review" and "Automatic checks"; identifiers and AI prompts keep their old names.

@@ -24,8 +24,8 @@ export const DRAFT_BANNER = {
  * autosaves ~500 ms after changes, and warns before leaving with unsaved changes.
  */
 export function DraftGuard() {
-  const { event, reset, setEvent } = useEvent();
-  const { savedId, savedSnapshot, save, load, status } = useSavedEvent();
+  const { event, reset, setEvent, replaceAi } = useEvent();
+  const { savedId, savedSnapshot, save, load, status, epoch, syncAi } = useSavedEvent();
   const { userId } = useAuthState();
   const nextPath = useCurrentPath();
   const navigate = useNavigate();
@@ -46,6 +46,16 @@ export function DraftGuard() {
     ready.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // AI results are never on the device: fetch them for a reloaded saved event, and drop them when the event is replaced.
+  useEffect(() => {
+    if (userId && savedId) void syncAi();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId, savedId]);
+  useEffect(() => {
+    if (epoch > 0) replaceAi(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [epoch]);
 
   useEffect(() => {
     const snap = snapshotOf(event);

@@ -1,6 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { OpsModel } from "@/lib/event-model";
-import type { EventMeta } from "@/lib/event-persist";
+import { eventRowOf, type EventMeta } from "@/lib/event-persist";
+import type { StoredAiResults } from "@/lib/ai-results";
+import type { Json } from "@/integrations/supabase/types";
 import { duplicateEventInput } from "@/lib/event-list-summary";
 
 /**
@@ -24,6 +26,8 @@ export type SavedEventInput = {
   title: string;
   eventMeta: EventMeta;
   ops: OpsModel;
+  /** Undefined keeps the stored AI results as they are; null clears them. */
+  aiResults?: StoredAiResults | null | undefined;
 };
 
 export type LoadedEvent = {
@@ -32,6 +36,8 @@ export type LoadedEvent = {
   updatedAt: string;
   eventMeta: EventMeta;
   ops: OpsModel;
+  /** Raw stored AI results; null on older rows. */
+  aiResults: unknown;
 };
 
 export async function listSavedEvents(): Promise<SavedEventSummary[]> {
@@ -47,14 +53,14 @@ export async function duplicateSavedEvent(id: string): Promise<string> {
   const source = await loadSavedEvent(id);
   const copy = duplicateEventInput(source);
   const { data, error } = await supabase.from("events").insert({
-    id: copy.id, title: copy.title, event_meta: copy.eventMeta, ops: copy.ops,
+    id: copy.id, title: copy.title, event_meta: copy.eventMeta, ops: copy.ops, ai_results: (copy.aiResults ?? null) as unknown as Json,
   }).select("id").single();
   if (error) throw error;
   return data.id;
 }
 
 export async function saveEventRow(input: SavedEventInput): Promise<string> {
-  const row = { title: input.title, event_meta: input.eventMeta, ops: input.ops };
+  const row = eventRowOf(input) as unknown as { title: string; event_meta: NonNullable<Json>; ops: NonNullable<Json>; ai_results?: Json | null };
   if (input.id) {
     const { data, error } = await supabase.from("events").update(row).eq("id", input.id).select("id");
     if (error) throw error;
@@ -76,7 +82,7 @@ export function assertRowsUpdated(data: unknown[] | null | undefined): void {
 export async function loadSavedEvent(id: string): Promise<LoadedEvent> {
   const { data, error } = await supabase
     .from("events")
-    .select("id, title, event_meta, ops, updated_at")
+    .select("id, title, event_meta, ops, updated_at, ai_results")
     .eq("id", id)
     .single();
   if (error) throw error;
@@ -86,7 +92,15 @@ export async function loadSavedEvent(id: string): Promise<LoadedEvent> {
     updatedAt: data.updated_at,
     eventMeta: data.event_meta as EventMeta,
     ops: data.ops as OpsModel,
+    aiResults: data.ai_results ?? null,
   };
+}
+
+/** Only the stored AI results of a saved event (used after a reload, when the schedule comes from the device). */
+export async function loadSavedAiResults(id: string): Promise<unknown> {
+  const { data, error } = await supabase.from("events").select("ai_results").eq("id", id).single();
+  if (error) throw error;
+  return data.ai_results ?? null;
 }
 
 export async function deleteSavedEvent(id: string): Promise<void> {

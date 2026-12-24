@@ -15,6 +15,9 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { GenerateAiSummaryButton } from "@/components/document/ai-summary-button";
 import type { AiSummaryControl } from "@/hooks/use-ai-summary";
 import { Button } from "@/components/ui/button";
+import { useEvent } from "@/components/event-context";
+import { isStale } from "@/lib/ai-results";
+import { OutOfDate } from "@/components/document/out-of-date";
 
 type Channel = {
   id: BriefingAudience;
@@ -70,12 +73,11 @@ const CHANNELS: Channel[] = [
 ];
 
 type ChannelState = {
-  brief: Briefing | null;
   loading: boolean;
   error: FriendlyAiError | null;
 };
 
-const EMPTY_STATE: ChannelState = { brief: null, loading: false, error: null };
+const EMPTY_STATE: ChannelState = { loading: false, error: null };
 
 export function BriefingCenter({
   event,
@@ -88,8 +90,9 @@ export function BriefingCenter({
   summary?: AiSummaryControl | undefined;
 }) {
   const fn = useServerFn(generateBriefing);
+  const { ai, scheduleHash, setAiResult } = useEvent();
   const [active, setActive] = useState<BriefingAudience>("speaker");
-  const [channels, setChannels] = useState<Record<BriefingAudience, ChannelState>>({
+  const [status, setStatus] = useState<Record<BriefingAudience, ChannelState>>({
     speaker: EMPTY_STATE,
     moderator: EMPTY_STATE,
     production: EMPTY_STATE,
@@ -99,11 +102,14 @@ export function BriefingCenter({
   });
 
   const update = (id: BriefingAudience, patch: Partial<ChannelState>) =>
-    setChannels((prev) => ({ ...prev, [id]: { ...prev[id], ...patch } }));
+    setStatus((prev) => ({ ...prev, [id]: { ...prev[id], ...patch } }));
+  /** Briefs live with the other AI results (saved with the event); loading and errors stay local. */
+  const channelOf = (id: BriefingAudience) => ({ ...status[id], brief: ai.briefs[id] ?? null });
 
   const run = async (id: BriefingAudience) => {
     if (!runSheet) return;
     update(id, { loading: true, error: null });
+    const madeFrom = scheduleHash;
     try {
       const brief = await fn({
         data: {
@@ -118,7 +124,8 @@ export function BriefingCenter({
           avRequirements: event.avRequirements,
         },
       });
-      update(id, { brief, loading: false });
+      setAiResult(`briefs.${id}`, brief, madeFrom);
+      update(id, { loading: false });
     } catch (e) {
       update(id, {
         loading: false,
@@ -127,7 +134,7 @@ export function BriefingCenter({
     }
   };
 
-  const activeState = channels[active];
+  const activeState = channelOf(active);
   const activeChannel = CHANNELS.find((c) => c.id === active);
   if (!activeChannel) return null;
 
@@ -150,7 +157,7 @@ export function BriefingCenter({
         <nav className="border-b border-border bg-surface md:border-b-0 md:border-r">
           <ul>
             {CHANNELS.map((c) => {
-              const state = channels[c.id];
+              const state = channelOf(c.id);
               const isActive = c.id === active;
               const Icon = c.icon;
               return (
@@ -246,6 +253,10 @@ export function BriefingCenter({
 
             {activeState.loading && !activeState.brief && <LoadingShimmer />}
 
+            {activeState.brief && isStale(ai, `briefs.${active}`, scheduleHash) && (
+              <OutOfDate onRefresh={() => void run(active)} loading={activeState.loading} />
+            )}
+
             {activeState.brief && <BriefingView brief={activeState.brief} />}
           </div>
         </div>
@@ -254,7 +265,7 @@ export function BriefingCenter({
   );
 }
 
-function StatusDot({ state }: { state: ChannelState }) {
+function StatusDot({ state }: { state: ChannelState & { brief: Briefing | null } }) {
   if (state.loading)
     return <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />;
   if (state.error) return <span className="h-1.5 w-1.5 rounded-full bg-destructive" />;

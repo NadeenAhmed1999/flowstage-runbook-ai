@@ -3,6 +3,7 @@ import type { AiSummaryControl } from "@/hooks/use-ai-summary";
 import type { ReadinessReport, ReadinessCategory, ReadinessRisk } from "@/lib/readiness-score.functions";
 import { AlertTriangle, CheckCircle2, ShieldAlert, Gauge } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
+import { OutOfDate } from "@/components/document/out-of-date";
 
 const STATUS_META: Record<
   ReadinessReport["status"],
@@ -50,7 +51,10 @@ export function ReadinessScorePanel({
   error,
   onRun,
   summary,
+  stale = false,
 }: {
+  /** Made from an older schedule. */
+  stale?: boolean;
   /** Present only while the AI summary is missing. */
   summary?: AiSummaryControl | undefined;
   report: ReadinessReport | null;
@@ -72,7 +76,7 @@ export function ReadinessScorePanel({
                 loading ? "animate-pulse bg-accent" : report ? STATUS_META[report.status].dot : "bg-muted-foreground"
               }`}
             />
-            {loading ? "Calculating" : report ? "Live" : "Not calculated yet"}
+            {loading ? "Calculating" : report ? (stale ? "Out of date" : "Live") : "Not calculated yet"}
           </span>
         </div>
         <button
@@ -93,6 +97,8 @@ export function ReadinessScorePanel({
         )}
 
         {loading && !report && <ScoreSkeleton />}
+
+        {report && stale && <OutOfDate onRefresh={onRun} loading={loading} />}
 
         {report && (
           <div className="space-y-6">

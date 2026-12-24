@@ -10,7 +10,7 @@ export type AiSummaryControl = { loading: boolean; error: string | null; generat
 
 /** The one AI summary generation, shared by the header button and the in-place "Generate AI summary" buttons. */
 export function useAiSummary(): AiSummaryControl {
-  const { event, ops, setRunSheet } = useEvent();
+  const { event, ops, setAiResult, scheduleHash } = useEvent();
   const generateFn = useServerFn(generateRunSheet);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -18,6 +18,7 @@ export function useAiSummary(): AiSummaryControl {
   const generate = async () => {
     setLoading(true);
     setError(null);
+    const madeFrom = scheduleHash;
     try {
       const sheet = await generateFn({
         data: {
@@ -53,7 +54,7 @@ export function useAiSummary(): AiSummaryControl {
           operationsBrief: buildOperationsBrief(ops),
         },
       });
-      setRunSheet(sheet);
+      setAiResult("runSheet", sheet, madeFrom);
     } catch (e) {
       setError(friendlyAiError(e, "Couldn't generate the AI summary. Try again.").message);
     } finally {

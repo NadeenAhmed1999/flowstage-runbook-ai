@@ -1,5 +1,7 @@
 import { migrateOps } from "@/lib/event-parts";
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { EMPTY_AI, mergeLoadedAi, withResult, type AiKind, type AiState } from "@/lib/ai-results";
+import { scheduleHash as hashSchedule } from "@/lib/schedule-hash";
 import type { ComponentKind, PrimaryEventType } from "@/lib/event-components";
 import type { OpsModel, OpsModelV1 } from "@/lib/event-model";
 import { sampleOps, SAMPLE_META } from "@/lib/sample-summit-event";
@@ -279,25 +281,46 @@ type Ctx = {
   setOps: (next: OpsModel) => void;
   runSheet: RunSheet | null;
   setRunSheet: (s: RunSheet | null) => void;
+  /** AI results in memory (and in the account once saved); never in the device draft. */
+  ai: AiState;
+  /** Hash of the current schedule; AI results made from another one are out of date. */
+  scheduleHash: string;
+  /** Record a result with the schedule hash it was made from (captured before the request). */
+  setAiResult: (kind: AiKind, value: unknown, madeFromHash: string) => void;
+  /** Replace all AI results (opening a saved event) or clear them (null). */
+  replaceAi: (next: AiState | null) => void;
+  /** Add results loaded from the account without replacing newer ones. */
+  mergeAi: (loaded: AiState) => void;
 };
 
 const EventCtx = createContext<Ctx | null>(null);
 
 export function EventProvider({ children }: { children: ReactNode }) {
   const [event, setEvent] = useState<EventData>(seedEvent);
-  const [runSheet, setRunSheet] = useState<RunSheet | null>(null);
+  const [ai, setAi] = useState<AiState>(EMPTY_AI);
   const ops = useMemo(() => resolveOps(event), [event]);
+  const scheduleHash = useMemo(() => hashSchedule(event), [event]);
+  const setAiResult = (kind: AiKind, value: unknown, madeFromHash: string) =>
+    setAi((prev) => withResult(prev, kind, value, madeFromHash, new Date().toISOString()));
   return (
     <EventCtx.Provider
       value={{
         event,
         setEvent,
-        reset: () => setEvent(seedEvent),
+        reset: () => {
+          setEvent(seedEvent);
+          setAi(EMPTY_AI);
+        },
         newId: uid,
         ops,
         setOps: (next) => setEvent(eventFromOps(event, next)),
-        runSheet,
-        setRunSheet,
+        runSheet: ai.runSheet,
+        setRunSheet: (s) => setAiResult("runSheet", s, scheduleHash),
+        ai,
+        scheduleHash,
+        setAiResult,
+        replaceAi: (next) => setAi(next ?? EMPTY_AI),
+        mergeAi: (loaded) => setAi((prev) => mergeLoadedAi(prev, loaded)),
       }}
     >
       {children}

@@ -15,6 +15,20 @@
       "when": 1793566040667,
       "tag": "0001_restrict_event_update_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798070189591,
+      "tag": "0002_add_events_ai_results",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798070266362,
+      "tag": "0003_grant_update_events_ai_results",
+      "breakpoints": true
     }
   ]
 }

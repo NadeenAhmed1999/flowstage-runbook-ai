@@ -90,10 +90,18 @@ describe("Saved events persistence (mock client only)", () => {
     const row = fixture();
     mocks.single.mockResolvedValueOnce({ data: { id: row.id, title: row.title, event_meta: row.eventMeta, ops: row.ops, updated_at: row.updatedAt }, error: null }).mockResolvedValueOnce({ data: { id: "new-cedar-id" }, error: null });
     expect(await duplicateSavedEvent(row.id)).toBe("new-cedar-id");
-    expect(mocks.insert).toHaveBeenCalledWith({ id: expect.any(String), title: "Cedar Science Forum (copy)", event_meta: { ...row.eventMeta, name: "Cedar Science Forum (copy)" }, ops: row.ops });
+    expect(mocks.insert).toHaveBeenCalledWith({ id: expect.any(String), title: "Cedar Science Forum (copy)", event_meta: { ...row.eventMeta, name: "Cedar Science Forum (copy)" }, ops: row.ops, ai_results: null });
     const payload: Record<string, unknown> | undefined = mocks.insert.mock.calls[0]?.[0];
     expect(payload?.["id"]).not.toBe(row.id);
     expect(payload).not.toHaveProperty("owner_id");
+  });
+  it("duplicate copies the stored AI results", async () => {
+    const row = fixture();
+    const ai = { version: 1, scheduleHash: "cedar-hash", generatedAt: "2031-01-02T09:00:00.000Z", aiReview: { summary: "Cedar review" } };
+    mocks.single.mockResolvedValueOnce({ data: { id: row.id, title: row.title, event_meta: row.eventMeta, ops: row.ops, updated_at: row.updatedAt, ai_results: ai }, error: null }).mockResolvedValueOnce({ data: { id: "new-cedar-id" }, error: null });
+    await duplicateSavedEvent(row.id);
+    const payload: Record<string, unknown> | undefined = mocks.insert.mock.calls.at(-1)?.[0];
+    expect(payload?.["ai_results"]).toEqual(ai);
   });
   it("does not insert when loading the source fails", async () => {
     mocks.single.mockResolvedValue({ data: null, error: new Error("Mock denied") });

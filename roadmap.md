@@ -108,3 +108,4 @@
 
 - [x] AI-mapped breaks keep their day (required + retry + missing-day warning; breaks-only-day warning)
 - [x] Setup speaker/moderator picker: assigned chips + searchable Assign dropdown
+- [x] Job B: AI results saved with the event (events.ai_results), schedule hash, Out of date badges; signed-in save/reopen not browser-checked

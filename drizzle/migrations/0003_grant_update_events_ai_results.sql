@@ -1,0 +1,1 @@
+GRANT UPDATE (ai_results) ON public.events TO authenticated;

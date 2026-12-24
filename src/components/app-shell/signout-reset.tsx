@@ -5,15 +5,15 @@ import { resetSavedEvent } from "@/hooks/use-saved-event";
 
 /** On sign-out, drop back to the Meridian sample and forget the saved link. */
 export function SignOutReset() {
-  const { reset, setRunSheet } = useEvent();
+  const { reset, replaceAi } = useEvent();
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_OUT") return;
       reset();
-      setRunSheet(null);
+      replaceAi(null);
       resetSavedEvent();
     });
     return () => data.subscription.unsubscribe();
-  }, [reset, setRunSheet]);
+  }, [reset, replaceAi]);
   return null;
 }

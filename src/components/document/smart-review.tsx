@@ -4,12 +4,15 @@ import { AlertTriangle, AlertCircle, Info, ShieldCheck, ChevronDown } from "luci
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
+import { OutOfDate } from "@/components/document/out-of-date";
 
 type Props = {
   review: SmartReview | null;
   loading: boolean;
   error: string | null;
   onRun: () => void;
+  /** Made from an older schedule. */
+  stale?: boolean;
 };
 
 const severityMeta = {
@@ -39,7 +42,7 @@ const readinessMeta = {
   "at-risk": { label: "At Risk", className: "bg-destructive/10 text-destructive border-destructive/30" },
 } as const;
 
-export function SmartReviewPanel({ review, loading, error, onRun }: Props) {
+export function SmartReviewPanel({ review, loading, error, onRun, stale = false }: Props) {
   const counts = review
     ? review.findings.reduce(
         (acc, f) => {
@@ -114,6 +117,8 @@ export function SmartReviewPanel({ review, loading, error, onRun }: Props) {
             action={<Button type="button" className="min-h-11" onClick={onRun}>Run AI review</Button>}
           />
         )}
+
+        {review && stale && <OutOfDate onRefresh={onRun} loading={loading} />}
 
         {review && (
           <div className="space-y-4">

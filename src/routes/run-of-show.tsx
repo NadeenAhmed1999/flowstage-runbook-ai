@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FileSpreadsheet } from "lucide-react";
 import { ExportMenu } from "@/components/document/export-menu";
+import { isStale } from "@/lib/ai-results";
+import { OutOfDate } from "@/components/document/out-of-date";
 import { useAiSummary } from "@/hooks/use-ai-summary";
 import { useServerFn } from "@tanstack/react-start";
 import { useEvent } from "@/components/event-context";
@@ -42,17 +44,17 @@ export const Route = createFileRoute("/run-of-show")({
 });
 
 function RunOfShowPage() {
-  const { event, runSheet, ops, setOps } = useEvent();
+  const { event, runSheet, ops, setOps, ai: aiResults, scheduleHash, setAiResult } = useEvent();
   const operationsBrief = buildOperationsBrief(ops);
   const ai = useAiSummary();
   const { loading, error, generate: handleGenerate } = ai;
   const summary = runSheet ? undefined : ai;
   const reviewFn = useServerFn(reviewRunSheet);
   const scoreFn = useServerFn(scoreReadiness);
-  const [review, setReview] = useState<SmartReview | null>(null);
+  const review: SmartReview | null = aiResults.aiReview;
   const [reviewLoading, setReviewLoading] = useState(false);
   const [reviewError, setReviewError] = useState<string | null>(null);
-  const [readiness, setReadiness] = useState<ReadinessReport | null>(null);
+  const readiness: ReadinessReport | null = aiResults.readiness;
   const [readinessLoading, setReadinessLoading] = useState(false);
   const [readinessError, setReadinessError] = useState<string | null>(null);
   const rows = buildTimeline(event);
@@ -103,9 +105,10 @@ function RunOfShowPage() {
   const handleReview = async () => {
     setReviewLoading(true);
     setReviewError(null);
+    const madeFrom = scheduleHash;
     try {
       const result = await reviewFn({ data: buildReviewInput() });
-      setReview(result);
+      setAiResult("aiReview", result, madeFrom);
     } catch (e) {
       setReviewError(friendlyAiError(e, "Couldn't run the AI review. Try again.").message);
     } finally {
@@ -116,11 +119,12 @@ function RunOfShowPage() {
   const handleScore = async () => {
     setReadinessLoading(true);
     setReadinessError(null);
+    const madeFrom = scheduleHash;
     try {
       const result = await scoreFn({
         data: { ...buildReviewInput(), hasRunSheet: Boolean(runSheet) },
       });
-      setReadiness(result);
+      setAiResult("readiness", result, madeFrom);
     } catch (e) {
       setReadinessError(friendlyAiError(e, "Couldn't calculate readiness. Try again.").message);
     } finally {
@@ -232,6 +236,7 @@ function RunOfShowPage() {
             loading={readinessLoading}
             error={readinessError}
             onRun={handleScore}
+            stale={isStale(aiResults, "readiness", scheduleHash)}
             summary={summary}
           />
         </div>
@@ -244,6 +249,7 @@ function RunOfShowPage() {
             loading={reviewLoading}
             error={reviewError}
             onRun={handleReview}
+            stale={isStale(aiResults, "aiReview", scheduleHash)}
           />
         </div>
       )}
@@ -294,6 +300,7 @@ function RunOfShowPage() {
 
         {runSheet ? (
           <section className="mt-2">
+            {isStale(aiResults, "runSheet", scheduleHash) && <OutOfDate onRefresh={handleGenerate} loading={loading} />}
             <AiRunSheet sheet={runSheet} />
           </section>
         ) : (

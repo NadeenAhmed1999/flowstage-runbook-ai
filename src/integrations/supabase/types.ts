@@ -22,6 +22,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_id: string
@@ -48,28 +49,32 @@ export type Database = {
       }
       events: {
         Row: {
+          ai_results: Json | null
           created_at: string
-          event_meta: Json
+          event_meta: NonNullable<Json>
           id: string
-          ops: Json
+          ops: NonNullable<Json>
           owner_id: string
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
+          ai_results?: Json | null
           created_at?: string
-          event_meta?: Json
+          event_meta?: NonNullable<Json>
           id?: string
-          ops?: Json
+          ops?: NonNullable<Json>
           owner_id?: string
           title: string
           updated_at?: string
         }
         Update: {
+          ai_results?: Json | null
           created_at?: string
-          event_meta?: Json
+          event_meta?: NonNullable<Json>
           id?: string
-          ops?: Json
+          ops?: NonNullable<Json>
           owner_id?: string
           title?: string
           updated_at?: string
