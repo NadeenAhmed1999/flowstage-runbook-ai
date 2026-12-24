@@ -4,6 +4,7 @@ import { legacySignature, legacyToOps, resolveOps } from "@/lib/event-migrate";
 import { eventFromSaved } from "@/lib/event-persist";
 import { backupFilename, backupJson, parseBackup, parseDraft, payloadOf, serializeDraft, snapshotOf } from "@/lib/event-draft";
 import { assertRowsUpdated, SAVE_FAILED_MESSAGE } from "@/lib/event-store";
+import { latestEndByDay, setLatestEnd } from "@/lib/latest-end";
 
 const edited: EventData = { ...seedEvent, name: "Lakeside Product Forum", date: "2031-04-02" };
 
@@ -81,3 +82,38 @@ describe("fixed starts and live times survive every reload path", () => {
 function legacyToOpsEvent(e: EventData): EventData {
   return { ...e, ops: legacyToOps(e, e.ops) };
 }
+
+describe("latest end per day is stored with the event (ops.latestEnd)", () => {
+  const withEnd: EventData = eventFromOps(seedEvent, setLatestEnd(resolveOps(seedEvent), 2, "18:00"));
+
+  it("sets, replaces and clears one day without touching the others", () => {
+    const ops = setLatestEnd(setLatestEnd(resolveOps(seedEvent), 2, "18:00"), 3, "17:30");
+    expect(latestEndByDay(ops)).toEqual({ 2: "18:00", 3: "17:30" });
+    expect(latestEndByDay(setLatestEnd(ops, 2, "19:15"))).toEqual({ 2: "19:15", 3: "17:30" });
+    expect(latestEndByDay(setLatestEnd(ops, 2, ""))).toEqual({ 3: "17:30" });
+    expect("latestEnd" in setLatestEnd(setLatestEnd(ops, 2, ""), 3, "")).toBe(false);
+  });
+  it("device draft round trip keeps it (refresh while signed out)", () => {
+    const d = parseDraft(serializeDraft(withEnd, null));
+    expect(d && latestEndByDay(resolveOps(d.event))).toEqual({ 2: "18:00" });
+  });
+  it("saved payload round trip keeps it (save, then reopen)", () => {
+    const p = JSON.parse(JSON.stringify(payloadOf(withEnd))) as ReturnType<typeof payloadOf>;
+    expect(latestEndByDay(resolveOps(eventFromSaved(p.eventMeta, p.ops)))).toEqual({ 2: "18:00" });
+  });
+  it("survives a schedule edit that re-derives the operational model", () => {
+    const first = withEnd.sessions[0];
+    if (!first) throw new Error("sample event has no sessions");
+    const retitled: EventData = { ...withEnd, sessions: withEnd.sessions.map((s) => (s.id === first.id ? { ...s, title: `${s.title} (updated)` } : s)) };
+    expect(latestEndByDay(resolveOps(retitled))).toEqual({ 2: "18:00" });
+  });
+  it("an older saved event without the field loads with no latest end", () => {
+    const p = JSON.parse(JSON.stringify(payloadOf(seedEvent))) as ReturnType<typeof payloadOf>;
+    expect("latestEnd" in p.ops).toBe(false);
+    expect(latestEndByDay(resolveOps(eventFromSaved(p.eventMeta, p.ops)))).toEqual({});
+  });
+  it("is not carried into the sample, so Start over clears it", () => {
+    expect(latestEndByDay(resolveOps(seedEvent))).toEqual({});
+    expect(snapshotOf(withEnd)).not.toBe(snapshotOf(seedEvent));
+  });
+});

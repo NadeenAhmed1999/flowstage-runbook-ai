@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { resetSavedEvent } from "@/hooks/use-saved-event";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { FileSpreadsheet } from "lucide-react";
 import {
   useEvent,
@@ -76,6 +76,18 @@ function GeneratePage() {
   const navigate = useNavigate();
 
   const [pendingTpl, setPendingTpl] = useState<EventTemplate | null>(null);
+
+  // Section links (#people, #av, #parts): scroll once on arrival, and again if the restored
+  // on-device draft changes the page length just after load.
+  const hash = useRouterState({ select: (s) => s.location.hash });
+  const arrivedAt = useRef(0);
+  useEffect(() => {
+    arrivedAt.current = performance.now();
+  }, [hash]);
+  useEffect(() => {
+    if (!hash || performance.now() - arrivedAt.current > 1500) return;
+    document.getElementById(hash)?.scrollIntoView({ block: "start" });
+  }, [hash, event]);
   const update = <K extends keyof typeof event>(k: K, v: (typeof event)[K]) =>
     setEvent({ ...event, [k]: v });
 
@@ -177,7 +189,7 @@ function GeneratePage() {
         </Section>
 
         {/* Event basics */}
-        <Section title="Event details" step="01">
+        <Section id="details" title="Event details" step="01">
           <div className="grid gap-4 md:grid-cols-[2fr_1fr_1fr_1fr]">
             <Field label="Event name">
               <input
@@ -239,10 +251,13 @@ function GeneratePage() {
           })()}
         </Section>
 
-        <PartsSection />
+        <div id="parts" className={anchorCls}>
+          <PartsSection />
+        </div>
 
         {/* Speakers */}
         <PeopleSection
+          id="people"
           step="03"
           title="Speakers"
           people={event.speakers}
@@ -253,6 +268,7 @@ function GeneratePage() {
 
         {/* Moderators */}
         <PeopleSection
+          id="moderators"
           step="04"
           title="Moderators"
           people={event.moderators}
@@ -263,6 +279,7 @@ function GeneratePage() {
 
         {/* Sponsors */}
         <Section
+          id="sponsors"
           title="Sponsor mentions"
           step="05"
           action={
@@ -324,7 +341,7 @@ function GeneratePage() {
         </Section>
 
         {/* AV */}
-        <Section title="AV requirements" step="06">
+        <Section id="av" title="AV requirements" step="06">
           <textarea
             rows={4}
             className={inputCls}
@@ -354,19 +371,24 @@ function GeneratePage() {
   );
 }
 
+/** Keeps a linked section heading clear of the restored-edits banner, which sits at the top on phones. */
+const anchorCls = "scroll-mt-40 md:scroll-mt-6";
+
 function Section({
+  id,
   title,
   step,
   action,
   children,
 }: {
+  id?: string;
   title: string;
   step: string;
   action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <section className="border-t border-border pt-8">
+    <section id={id} className={`border-t border-border pt-8 ${anchorCls}`}>
       <div className="mb-5 flex items-end justify-between">
         <div>
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-muted-foreground">
@@ -395,6 +417,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 function PeopleSection({
+  id,
   step,
   title,
   people,
@@ -402,6 +425,7 @@ function PeopleSection({
   newId,
   placeholderRole,
 }: {
+  id: string;
   step: string;
   title: string;
   people: Person[];
@@ -411,6 +435,7 @@ function PeopleSection({
 }) {
   return (
     <Section
+      id={id}
       title={title}
       step={step}
       action={

@@ -194,6 +194,7 @@ export function legacyToOps(event: EventData, base?: OpsModel): OpsModel {
     economics: base?.economics ?? { currency: "USD", lines: [] },
     rules: base?.rules ?? { minResetMin: 15, minSpeakerTransitMin: 10 },
     dismissedConflicts: base?.dismissedConflicts ?? [],
+    ...(base?.latestEnd ? { latestEnd: base.latestEnd } : {}),
     legacySignature: legacySignature(event),
     parts: base?.parts,
   }, event.components ?? []);

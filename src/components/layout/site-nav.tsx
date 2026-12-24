@@ -1,6 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { AccountMenu, useAuthState } from "@/components/app-shell/account-menu";
+import { Menu } from "lucide-react";
+import { AccountMenu, useAuthState, useCurrentPath } from "@/components/app-shell/account-menu";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { resetSavedEvent } from "@/hooks/use-saved-event";
 
 const SOLUTIONS = [
@@ -12,7 +15,11 @@ const SOLUTIONS = [
 
 export function SiteNav() {
   const [openSolutions, setOpenSolutions] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const { userId } = useAuthState();
+  const nextPath = useCurrentPath();
+  const closeMenu = () => setMenuOpen(false);
+  const menuLink = "flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-foreground hover:bg-surface";
   return (
     <nav className="no-print sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
       <div className="mx-auto grid h-14 max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 sm:flex sm:justify-between sm:px-6">
@@ -60,7 +67,10 @@ export function SiteNav() {
               Dashboard
             </Link>
           )}
-          <AccountMenu />
+          {/* Signed out on phones, "Sign in" lives in the menu so the bar fits narrow screens. */}
+          <div className={userId ? "" : "hidden md:block"}>
+            <AccountMenu />
+          </div>
           <Link
             to="/generate"
             onClick={() => resetSavedEvent()}
@@ -68,6 +78,31 @@ export function SiteNav() {
           >
             New event
           </Link>
+          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+            <SheetTrigger asChild>
+              <Button type="button" variant="outline" size="icon" aria-label="Menu" className="h-11 w-11 shrink-0 md:hidden">
+                <Menu className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-72 overflow-y-auto p-4 md:hidden">
+              <SheetTitle className="px-3 font-mono text-sm font-bold uppercase tracking-tighter">Menu</SheetTitle>
+              <SheetDescription className="sr-only">Site pages</SheetDescription>
+              <div className="mt-3 flex flex-col gap-0.5" data-testid="site-menu">
+                <Link to="/" className={menuLink} onClick={closeMenu}>Product</Link>
+                <p className="px-3 pb-1 pt-3 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Solutions</p>
+                {SOLUTIONS.map((s) => (
+                  <Link key={s.to} to={s.to} className={menuLink} onClick={closeMenu}>{s.label}</Link>
+                ))}
+                <div className="my-2 border-t border-border" />
+                <Link to="/pricing" className={menuLink} onClick={closeMenu}>Pricing</Link>
+                <Link to="/resources" className={menuLink} onClick={closeMenu}>Resources</Link>
+                <Link to="/demo" className={menuLink} onClick={closeMenu}>Sample event</Link>
+                {!userId && (
+                  <Link to="/auth" search={{ next: nextPath }} className={menuLink} onClick={closeMenu}>Sign in</Link>
+                )}
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
     </nav>

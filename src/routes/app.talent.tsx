@@ -19,7 +19,7 @@ export const Route = createFileRoute("/app/talent")({
 function TalentPage() {
   const { event } = useEvent();
   const summary = talentSummary(event);
-  const edit = <Button asChild variant="outline" className="min-h-11"><Link to="/app/new">Edit in setup</Link></Button>;
+  const edit = <Button asChild variant="outline" className="min-h-11"><Link to="/app/new" hash="people">Edit event details</Link></Button>;
   return <>
     <AppTopbar breadcrumb="People" title="Talent" primary="none" subtitle={event.name} />
     <div className="flex-1 overflow-auto p-6">

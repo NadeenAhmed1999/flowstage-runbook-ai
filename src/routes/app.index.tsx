@@ -64,7 +64,7 @@ function Overview() {
                 </dl>
                 <div className="flex flex-wrap gap-2">
                   <Button asChild className="min-h-11"><Link to="/app/run-of-show"><ArrowUpRight />Open run-of-show</Link></Button>
-                  <Button asChild variant="outline" className="min-h-11"><Link to="/app/new"><Pencil />Edit setup</Link></Button>
+                  <Button asChild variant="outline" className="min-h-11"><Link to="/app/new"><Pencil />Edit event details</Link></Button>
                   <Button asChild variant="outline" className="min-h-11"><Link to="/app/import"><Upload />Import</Link></Button>
                 </div>
               </section>

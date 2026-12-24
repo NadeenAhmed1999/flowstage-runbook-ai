@@ -308,6 +308,8 @@ export type OpsModel = {
   economics: Economics;
   rules: { minResetMin: number; minSpeakerTransitMin: number };
   dismissedConflicts: string[];
+  /** Live page "Latest end" per day, keyed by day number ("2" → "18:00"). Absent on older events. */
+  latestEnd?: Record<string, string>;
   /** Fingerprint of the legacy sessions/breaks/components this model was derived from. */
   legacySignature?: string;
 };

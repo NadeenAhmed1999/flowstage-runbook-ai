@@ -203,7 +203,7 @@ function RunOfShowPage() {
           <SaveControls />
           <div className="grid grid-cols-[repeat(4,auto)] gap-1.5 sm:contents" data-testid="doc-actions">
             <Link to="/app/new" className="inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-md border border-border bg-background px-1.5 text-[11px] font-medium text-foreground transition-all hover:border-accent/30 hover:bg-surface sm:min-h-0 sm:gap-1.5 sm:px-4 sm:py-2 sm:text-sm">
-              <span className="hidden sm:inline">←</span> Back to edit
+              <span className="hidden sm:inline">←</span> Edit event details
             </Link>
             <button
               type="button"

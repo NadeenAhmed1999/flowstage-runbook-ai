@@ -19,7 +19,7 @@ export const Route = createFileRoute("/app/av")({
 function AvPage() {
   const { event } = useEvent();
   const summary = avSummary(event);
-  const edit = <Button asChild variant="outline" className="min-h-11"><Link to="/app/new">Edit in setup</Link></Button>;
+  const edit = <Button asChild variant="outline" className="min-h-11"><Link to="/app/new" hash="av">Edit event details</Link></Button>;
   return <>
     <AppTopbar breadcrumb="Production" title="AV checklist" primary="none" subtitle={event.name} />
     <div className="flex-1 overflow-auto p-6">

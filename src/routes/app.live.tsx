@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { formatOverviewDateRange } from "@/lib/overview-summary";
 import { STATUS_LABEL, type ProgrammeItem } from "@/lib/event-model";
 import { isItemToday, nowHHMM, selectLiveView } from "@/lib/live-log";
+import { latestEndByDay, setLatestEnd } from "@/lib/latest-end";
 
 export const Route = createFileRoute("/app/live")({
   head: () => ({ meta: [
@@ -36,7 +37,8 @@ function LivePage() {
   useEffect(() => { setTodayDay(days.find(d => isItemToday(event.date, d)) ?? null); }, [days, event.date]);
   const [picked, setPicked] = useState<number | null>(null);
   const day = picked ?? todayDay ?? days[0] ?? 1;
-  const [hardStops, setHardStops] = useState<Record<number, string>>({});
+  // Kept with the event (ops.latestEnd), so it survives a refresh and is saved with the event.
+  const hardStops = useMemo(() => latestEndByDay(ops), [ops]);
   const { logActualTime, openRunningLate, undoActuals, dialog } = useLiveActions({ ops, setOps, eventDate: event.date, hardStops });
   const view = selectLiveView(ops.items, day);
   const roomName = (i: ProgrammeItem) => i.room.value ? ops.rooms.find(r => r.id === i.room.value)?.name ?? "" : "";
@@ -79,7 +81,7 @@ function LivePage() {
             {todayDay === null && <p className="rounded-md bg-surface px-3 py-2 text-xs text-muted-foreground">Practice mode: this is not today's date. Start/Done are recorded, but no catch-up prompts appear.</p>}
             <label className="flex min-h-11 items-center gap-2 text-xs text-muted-foreground">
               <span>Day {day} · Latest end</span>
-              <Input type="time" aria-label={`Day ${day} latest end`} className="min-h-11 w-32" value={hardStops[day] ?? ""} onChange={e => setHardStops(s => ({ ...s, [day]: e.target.value }))} />
+              <Input type="time" aria-label={`Day ${day} latest end`} className="min-h-11 w-32" value={hardStops[day] ?? ""} onChange={e => setOps(setLatestEnd(ops, day, e.target.value))} />
             </label>
             {view.now.length === 0 && view.next.length === 0 ? <p className="text-sm font-semibold text-foreground">Day complete</p> : <>
               {view.now.length > 0 && <section className="space-y-2" aria-label="Now">{heading("Now")}{view.now.map(i => card(i, true))}</section>}
