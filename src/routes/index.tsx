@@ -15,7 +15,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "FlowStage — AI OS for Professional Events" },
       {
         property: "og:description",
-        content: "Run sheets, readiness scoring, briefings, and copilot in a single platform.",
+        content: "Run-of-show, readiness scoring, briefings, and copilot in a single platform.",
       },
     ],
   }),

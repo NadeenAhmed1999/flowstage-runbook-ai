@@ -309,7 +309,7 @@ function RunOfShowPage() {
           </header>
           <header className="mb-10 hidden flex-wrap items-end justify-between gap-6 border-b border-navy/10 pb-8 print:flex" data-testid="print-document-heading">
             <div>
-              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-accent">Official Document // CONFIDENTIAL</p>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-accent">Run-of-show document</p>
               <h2 className="mt-2 text-4xl font-bold tracking-tight text-navy">{event.name}</h2>
               <p className="mt-2 text-sm text-muted-foreground">{event.type}{formattedDate ? ` · ${formattedDate}` : ""}</p>
             </div>

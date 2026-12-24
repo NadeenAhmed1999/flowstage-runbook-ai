@@ -16,7 +16,7 @@ export const Route = createFileRoute("/solutions/event-agencies")({
       title="Ship production-grade events at agency scale."
       subtitle="Templates, briefings, and readiness scoring standardized across every client so your senior producers spend time on the moments that matter."
       pains={[
-        { title: "Every new client starts from zero", body: "Producers rebuild the same run-sheet skeleton for every conference, summit, gala." },
+        { title: "Every new client starts from zero", body: "Producers rebuild the same run-of-show skeleton for every conference, summit, gala." },
         { title: "Junior producers lack pattern recognition", body: "Timing errors and coverage gaps only get caught in rehearsal — if at all." },
         { title: "Handovers between planners lose context", body: "Documents, chats, and email threads never fully hand over." },
       ]}

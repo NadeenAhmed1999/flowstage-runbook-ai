@@ -5,7 +5,7 @@ export const Route = createFileRoute("/solutions/healthcare-conferences")({
   head: () => ({
     meta: [
       { title: "Healthcare Conferences — FlowStage" },
-      { name: "description", content: "Run compliant, high-stakes healthcare conferences with AI-generated run sheets, sponsor separation, and captioning coordination." },
+      { name: "description", content: "Run compliant, high-stakes healthcare conferences with a run-of-show and AI summary, sponsor separation, and captioning coordination." },
       { property: "og:title", content: "FlowStage for Healthcare Conferences" },
       { property: "og:description", content: "AI event operations for regulated healthcare programming." },
     ],
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/solutions/healthcare-conferences")({
         { title: "VIP and KOL arrivals", body: "Senior clinicians and health-authority representatives need discreet arrival paths and dedicated escorts." },
       ]}
       outcomes={[
-        { title: "Compliance-aware run sheets", body: "Sponsor cues placed on separate timeline rows with explicit acknowledgement scripts and lower-third windows." },
+        { title: "Compliance-aware run-of-show", body: "Sponsor cues placed on separate timeline rows with explicit acknowledgement scripts and lower-third windows." },
         { title: "Captioning built into the plan", body: "AV blueprint injects captioning feeds for keynote and panel by default; Readiness Score flags missing coverage." },
         { title: "Protocol layered into every component", body: "Opening ceremonies, press conferences, and gala dinners inherit protocol notes for order of precedence and photo calls." },
       ]}

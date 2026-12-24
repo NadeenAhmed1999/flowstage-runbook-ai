@@ -14,7 +14,7 @@ export const Route = createFileRoute("/pricing")({
 });
 
 const features = [
-  "AI run-sheet generation",
+  "AI summary of your run-of-show",
   "Event types and templates",
   "Multi-day and multi-part events",
   "Excel and Word import with editable review",

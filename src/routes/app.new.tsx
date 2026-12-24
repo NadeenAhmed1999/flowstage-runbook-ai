@@ -83,7 +83,7 @@ function GeneratePage() {
     <>
     <AppTopbar
       breadcrumb="New event"
-      title="Set up your event"
+      title="New event"
       subtitle="Provide the essentials. FlowStage builds the timeline, cues, transitions, and backstage notes from your inputs."
       primary="none"
     />
@@ -177,9 +177,9 @@ function GeneratePage() {
         </Section>
 
         {/* Event basics */}
-        <Section title="Event Details" step="01">
+        <Section title="Event details" step="01">
           <div className="grid gap-4 md:grid-cols-[2fr_1fr_1fr_1fr]">
-            <Field label="Event Name">
+            <Field label="Event name">
               <input
                 className={inputCls}
                 value={event.name}
@@ -201,7 +201,7 @@ function GeneratePage() {
                 ))}
               </select>
             </Field>
-            <Field label="Start Date">
+            <Field label="Start date">
               <input
                 type="date"
                 className={inputCls}
@@ -217,7 +217,7 @@ function GeneratePage() {
                 }}
               />
             </Field>
-            <Field label="End Date (optional)">
+            <Field label="End date (optional)">
               <input
                 type="date"
                 className={inputCls}
@@ -263,7 +263,7 @@ function GeneratePage() {
 
         {/* Sponsors */}
         <Section
-          title="Sponsor Mentions"
+          title="Sponsor mentions"
           step="05"
           action={
             <button
@@ -324,7 +324,7 @@ function GeneratePage() {
         </Section>
 
         {/* AV */}
-        <Section title="AV Requirements" step="06">
+        <Section title="AV requirements" step="06">
           <textarea
             rows={4}
             className={inputCls}
@@ -335,16 +335,16 @@ function GeneratePage() {
         </Section>
 
         {/* Sticky CTA */}
-        <div className="sticky bottom-0 -mx-6 border-t border-border bg-background/90 px-6 py-4 backdrop-blur-md no-print">
+        <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] -mx-6 md:bottom-0 border-t border-border bg-background/90 px-6 py-4 backdrop-blur-md no-print">
           <div className="flex items-center justify-between gap-4">
-            <Link to="/" className="inline-flex min-h-10 items-center whitespace-nowrap text-sm text-muted-foreground hover:text-foreground">
+            <Link to="/app" className="inline-flex min-h-10 items-center whitespace-nowrap text-sm text-muted-foreground hover:text-foreground">
               ← Back
             </Link>
             <button
               type="submit"
               className="whitespace-nowrap rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground shadow-sm hover:bg-accent/90 transition-colors"
             >
-              Generate →
+              Continue to run-of-show
             </button>
           </div>
         </div>

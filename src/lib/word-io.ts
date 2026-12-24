@@ -104,7 +104,7 @@ export async function exportEventToWord(event: EventData, runSheet?: RunSheet | 
   const children: any[] = [
     new Paragraph({
       children: [
-        new TextRun({ text: "OFFICIAL DOCUMENT // CONFIDENTIAL", size: 16, color: "6B7280" }),
+        new TextRun({ text: "RUN-OF-SHOW DOCUMENT", size: 16, color: "6B7280" }),
       ],
     }),
     new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun(event.name)] }),

@@ -33,7 +33,7 @@ export const Route = createFileRoute("/resources")({
           to="/generate"
           eyebrow="Get started"
           title="Generate your first event plan"
-          body="Pick a template, add components, and let FlowStage generate a run sheet. Review, readiness, and briefings are available separately."
+          body="Pick a template, add components, and let FlowStage build the run-of-show. Review, readiness, and briefings are available separately."
         />
         <ResourceCard
           to="/pricing"
@@ -46,7 +46,7 @@ export const Route = createFileRoute("/resources")({
           <p className="mt-2 text-sm font-semibold text-navy">What's an AI OS for events?</p>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             An AI Operating System replaces spreadsheets and disconnected documents with a single
-            plan that generates run sheets, detects risks, briefs stakeholders, scores readiness,
+            plan that builds the run-of-show, detects risks, briefs stakeholders, scores readiness,
             and answers operational questions — coordinated by AI.
           </p>
         </div>

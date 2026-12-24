@@ -32,7 +32,7 @@ function EventCounts({ sessions, people, partCount }: { sessions: number; people
 }
 
 function SetupActions() {
-  return <Button asChild className="min-h-11"><Link to="/app/new">Set up your event</Link></Button>;
+  return <Button asChild className="min-h-11"><Link to="/app/new">New event</Link></Button>;
 }
 
 function EventsPage() {

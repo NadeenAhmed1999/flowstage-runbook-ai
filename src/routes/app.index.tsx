@@ -45,7 +45,7 @@ function Overview() {
         <div className="mx-auto max-w-7xl space-y-6">
           {summary.empty ? (
             <EmptyState icon={CalendarDays} title="No programme yet" action={
-              <Button asChild className="min-h-11"><Link to="/app/new"><Pencil />Set up your event</Link></Button>
+              <Button asChild className="min-h-11"><Link to="/app/new"><Pencil />New event</Link></Button>
             } secondary={
               <Button asChild variant="link" className="min-h-11"><Link to="/app/import"><Upload />Import existing event</Link></Button>
             } />

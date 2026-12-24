@@ -72,7 +72,7 @@ export function SamplePreview() {
               to="/generate"
               className="block w-full rounded-md bg-navy py-2.5 text-center text-xs font-bold uppercase tracking-widest text-navy-foreground"
             >
-              Open Generator
+              New event
             </Link>
           </div>
         </div>

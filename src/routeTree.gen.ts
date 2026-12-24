@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SplatRouteImport } from './routes/$'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DemoRouteImport } from './routes/demo'
@@ -32,6 +33,7 @@ import { Route as AppLiveRouteImport } from './routes/app.live'
 import { Route as AppNewRouteImport } from './routes/app.new'
 import { Route as AppRunOfShowRouteImport } from './routes/app.run-of-show'
 import { Route as AppTalentRouteImport } from './routes/app.talent'
+import { Route as SolutionsIndexRouteImport } from './routes/solutions.index'
 import { Route as SolutionsCorporateSummitsRouteImport } from './routes/solutions.corporate-summits'
 import { Route as SolutionsEventAgenciesRouteImport } from './routes/solutions.event-agencies'
 import { Route as SolutionsExecutiveForumsRouteImport } from './routes/solutions.executive-forums'
@@ -42,6 +44,11 @@ import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SplatRoute = SplatRouteImport.update({
+  id: '/$',
+  path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppRoute = AppRouteImport.update({
@@ -156,6 +163,11 @@ const AppTalentRoute = AppTalentRouteImport.update({
   path: '/talent',
   getParentRoute: () => AppRoute,
 } as any)
+const SolutionsIndexRoute = SolutionsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SolutionsRoute,
+} as any)
 const SolutionsCorporateSummitsRoute =
   SolutionsCorporateSummitsRouteImport.update({
     id: '/corporate-summits',
@@ -193,6 +205,7 @@ const Char91DotmcpChar93InvokeToolToolRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/app': typeof AppRouteWithChildren
   '/auth': typeof AuthRoute
   '/demo': typeof DemoRoute
@@ -219,11 +232,13 @@ export interface FileRoutesByFullPath {
   '/solutions/executive-forums': typeof SolutionsExecutiveForumsRoute
   '/solutions/healthcare-conferences': typeof SolutionsHealthcareConferencesRoute
   '/app/': typeof AppIndexRoute
+  '/solutions/': typeof SolutionsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/auth': typeof AuthRoute
   '/demo': typeof DemoRoute
   '/generate': typeof GenerateRoute
@@ -233,7 +248,6 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/resources': typeof ResourcesRoute
   '/run-of-show': typeof RunOfShowRoute
-  '/solutions': typeof SolutionsRouteWithChildren
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/app/activity': typeof AppActivityRoute
@@ -249,12 +263,14 @@ export interface FileRoutesByTo {
   '/solutions/executive-forums': typeof SolutionsExecutiveForumsRoute
   '/solutions/healthcare-conferences': typeof SolutionsHealthcareConferencesRoute
   '/app': typeof AppIndexRoute
+  '/solutions': typeof SolutionsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/app': typeof AppRouteWithChildren
   '/auth': typeof AuthRoute
   '/demo': typeof DemoRoute
@@ -281,6 +297,7 @@ export interface FileRoutesById {
   '/solutions/executive-forums': typeof SolutionsExecutiveForumsRoute
   '/solutions/healthcare-conferences': typeof SolutionsHealthcareConferencesRoute
   '/app/': typeof AppIndexRoute
+  '/solutions/': typeof SolutionsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
 }
@@ -288,6 +305,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$'
     | '/app'
     | '/auth'
     | '/demo'
@@ -314,11 +332,13 @@ export interface FileRouteTypes {
     | '/solutions/executive-forums'
     | '/solutions/healthcare-conferences'
     | '/app/'
+    | '/solutions/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$'
     | '/auth'
     | '/demo'
     | '/generate'
@@ -328,7 +348,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/resources'
     | '/run-of-show'
-    | '/solutions'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/app/activity'
@@ -344,11 +363,13 @@ export interface FileRouteTypes {
     | '/solutions/executive-forums'
     | '/solutions/healthcare-conferences'
     | '/app'
+    | '/solutions'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
   id:
     | '__root__'
     | '/'
+    | '/$'
     | '/app'
     | '/auth'
     | '/demo'
@@ -375,12 +396,14 @@ export interface FileRouteTypes {
     | '/solutions/executive-forums'
     | '/solutions/healthcare-conferences'
     | '/app/'
+    | '/solutions/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SplatRoute: typeof SplatRoute
   AppRoute: typeof AppRouteWithChildren
   AuthRoute: typeof AuthRoute
   DemoRoute: typeof DemoRoute
@@ -405,6 +428,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$': {
+      id: '/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app': {
@@ -561,6 +591,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTalentRouteImport
       parentRoute: typeof AppRoute
     }
+    '/solutions/': {
+      id: '/solutions/'
+      path: '/'
+      fullPath: '/solutions/'
+      preLoaderRoute: typeof SolutionsIndexRouteImport
+      parentRoute: typeof SolutionsRoute
+    }
     '/solutions/corporate-summits': {
       id: '/solutions/corporate-summits'
       path: '/corporate-summits'
@@ -637,6 +674,7 @@ interface SolutionsRouteChildren {
   SolutionsEventAgenciesRoute: typeof SolutionsEventAgenciesRoute
   SolutionsExecutiveForumsRoute: typeof SolutionsExecutiveForumsRoute
   SolutionsHealthcareConferencesRoute: typeof SolutionsHealthcareConferencesRoute
+  SolutionsIndexRoute: typeof SolutionsIndexRoute
 }
 
 const SolutionsRouteChildren: SolutionsRouteChildren = {
@@ -644,6 +682,7 @@ const SolutionsRouteChildren: SolutionsRouteChildren = {
   SolutionsEventAgenciesRoute: SolutionsEventAgenciesRoute,
   SolutionsExecutiveForumsRoute: SolutionsExecutiveForumsRoute,
   SolutionsHealthcareConferencesRoute: SolutionsHealthcareConferencesRoute,
+  SolutionsIndexRoute: SolutionsIndexRoute,
 }
 
 const SolutionsRouteWithChildren = SolutionsRoute._addFileChildren(
@@ -652,6 +691,7 @@ const SolutionsRouteWithChildren = SolutionsRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SplatRoute: SplatRoute,
   AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRoute,
   DemoRoute: DemoRoute,

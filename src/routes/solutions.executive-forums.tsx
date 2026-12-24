@@ -18,7 +18,7 @@ export const Route = createFileRoute("/solutions/executive-forums")({
       pains={[
         { title: "Protocol lives in the head of the chair", body: "Order of precedence, seating, and press policy are tribal knowledge, not documented." },
         { title: "Closed-door discipline breaks under time pressure", body: "Recording, photography, and press policies slip when the schedule slips." },
-        { title: "Executive stakeholders get too much detail", body: "Leadership needs a one-page brief, not a 40-page run sheet." },
+        { title: "Executive stakeholders get too much detail", body: "Leadership needs a one-page brief, not a 40-page run-of-show." },
       ]}
       outcomes={[
         { title: "Protocol codified per component", body: "VIP dinners, opening ceremonies, and press moments come with suggested protocol checklists." },

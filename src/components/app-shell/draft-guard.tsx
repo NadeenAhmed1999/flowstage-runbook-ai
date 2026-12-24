@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { toast } from "sonner";
 import { useEvent } from "@/components/event-context";
@@ -29,6 +29,8 @@ export function DraftGuard() {
   const { userId } = useAuthState();
   const nextPath = useCurrentPath();
   const navigate = useNavigate();
+  // The setup page has its own bottom action bar, so on phones the banner sits at the top there.
+  const onSetupPage = useRouterState({ select: (s) => s.location.pathname === "/app/new" });
   const [restored, setRestored] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const ready = useRef(false);
@@ -118,7 +120,7 @@ export function DraftGuard() {
 
   return (
     <>
-      <div role="status" className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-md border border-border bg-background p-3 text-xs text-navy shadow-md md:bottom-4">
+      <div role="status" className={`fixed inset-x-3 ${onSetupPage ? "top-3 md:top-auto" : "bottom-[calc(4.5rem+env(safe-area-inset-bottom))]"} z-50 mx-auto max-w-md rounded-md border border-border bg-background p-3 text-xs text-navy shadow-md md:bottom-4`}>
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
           <p className="min-w-0 leading-relaxed">{DRAFT_BANNER.message}</p>
           <Button type="button" variant="ghost" size="icon" className="-mr-1 -mt-1 h-11 w-11 shrink-0" aria-label="Dismiss" onClick={() => setRestored(false)}>

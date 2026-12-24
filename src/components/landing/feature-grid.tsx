@@ -3,7 +3,7 @@ const PILLARS = [
     label: "Event Planning",
     tile: "bg-navy",
     items: [
-      { title: "AI Run Sheet Generator", body: "Minute-by-minute production timelines with transitions, cues, and backstage notes." },
+      { title: "AI summary", body: "Minute-by-minute production timelines with transitions, cues, and backstage notes." },
       { title: "Event Templates", body: "Pre-built blueprints for healthcare, executive, awards, launches, and more." },
       { title: "Multi-Day & Multi-Component", body: "Programmes with opening ceremonies, galas, press conferences, exhibitions, and site visits." },
     ],

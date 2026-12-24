@@ -93,9 +93,11 @@ function AppRunOfShow() {
               <Row k="Sponsors" v={String(event.sponsors.length)} />
             </Panel>
 
-            <Panel title="AV Posture">
-              <p className="text-xs leading-relaxed text-muted-foreground">{event.avRequirements}</p>
-            </Panel>
+            {event.avRequirements?.trim() && (
+              <Panel title="AV Posture">
+                <p className="text-xs leading-relaxed text-muted-foreground">{event.avRequirements}</p>
+              </Panel>
+            )}
 
 
           </aside>
