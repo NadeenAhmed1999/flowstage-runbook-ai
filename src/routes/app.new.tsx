@@ -22,6 +22,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { AppTopbar } from "@/components/app-shell/topbar";
+import { isBlankEvent } from "@/lib/new-event";
 import { PartsSection } from "@/components/generate/parts-section";
 
 /**
@@ -34,7 +35,7 @@ function markBaseline(e: EventData) {
 }
 function isEdited(e: EventData) {
   const now = JSON.stringify(e);
-  return now !== JSON.stringify(seedEvent) && now !== baselineJson;
+  return now !== JSON.stringify(seedEvent) && now !== baselineJson && !isBlankEvent(e);
 }
 
 export const Route = createFileRoute("/app/new")({
@@ -55,6 +56,8 @@ export const Route = createFileRoute("/app/new")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  // `new` is set by "New event" actions; without it the page is editing the current event.
+  validateSearch: (search: Record<string, unknown>): { new?: true } => (search["new"] === true || search["new"] === "true" ? { new: true } : {}),
   component: GeneratePage,
 });
 
@@ -74,6 +77,7 @@ function computeDayCount(start: string, end?: string): number {
 function GeneratePage() {
   const { event, setEvent, newId } = useEvent();
   const navigate = useNavigate();
+  const heading = Route.useSearch().new ? "New event" : "Edit event details";
 
   const [pendingTpl, setPendingTpl] = useState<EventTemplate | null>(null);
 
@@ -94,8 +98,8 @@ function GeneratePage() {
   return (
     <>
     <AppTopbar
-      breadcrumb="New event"
-      title="New event"
+      breadcrumb={heading}
+      title={heading}
       subtitle="Provide the essentials. FlowStage builds the timeline, cues, transitions, and backstage notes from your inputs."
       primary="none"
     />

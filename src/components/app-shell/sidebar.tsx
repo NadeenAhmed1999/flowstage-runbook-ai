@@ -2,7 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SidebarAccount } from "./account-menu";
-import { resetSavedEvent } from "@/hooks/use-saved-event";
+import { startNewEvent } from "@/components/app-shell/new-event";
 import {
   LayoutDashboard,
   CalendarRange,
@@ -76,8 +76,7 @@ export function AppSidebar() {
 
       <div className="mt-auto border-t border-border p-2 lg:p-3">
         <Link
-          to="/app/new"
-          onClick={() => resetSavedEvent()}
+          to="/app/new" search={{ new: true }} onClick={startNewEvent}
           aria-label="New event"
           title="New event"
           className="flex min-h-11 items-center gap-2 rounded-md bg-navy px-3.5 py-2 text-sm font-medium text-navy-foreground shadow-sm hover:bg-navy/90 lg:min-h-0 lg:px-3"

@@ -1,7 +1,7 @@
 import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { CalendarRange, FileSpreadsheet, Globe, LayoutDashboard, LogOut, Plus, UserRound } from "lucide-react";
-import { resetSavedEvent } from "@/hooks/use-saved-event";
+import { startNewEvent } from "@/components/app-shell/new-event";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -96,7 +96,7 @@ function AccountMenuItems({ email, align }: { email: string | null; align: "end"
       <DropdownMenuLabel className="truncate text-xs font-medium text-muted-foreground">{email}</DropdownMenuLabel>
       <DropdownMenuItem asChild className={item}><Link to="/app"><LayoutDashboard className="h-3.5 w-3.5" /> Dashboard</Link></DropdownMenuItem>
       <DropdownMenuItem asChild className={item}><Link to="/app/events"><CalendarRange className="h-3.5 w-3.5" /> My events</Link></DropdownMenuItem>
-      <DropdownMenuItem asChild className={item}><Link to="/app/new" onClick={() => resetSavedEvent()}><Plus className="h-3.5 w-3.5" /> New event</Link></DropdownMenuItem>
+      <DropdownMenuItem asChild className={item}><Link to="/app/new" search={{ new: true }} onClick={startNewEvent}><Plus className="h-3.5 w-3.5" /> New event</Link></DropdownMenuItem>
       <DropdownMenuItem asChild className={item}><Link to="/app/import"><FileSpreadsheet className="h-3.5 w-3.5" /> Import existing event</Link></DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem asChild className={item}><Link to="/"><Globe className="h-3.5 w-3.5" /> Back to website</Link></DropdownMenuItem>

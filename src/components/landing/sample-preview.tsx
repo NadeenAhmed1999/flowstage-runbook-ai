@@ -1,3 +1,4 @@
+import { startNewEvent } from "@/components/app-shell/new-event";
 import { Link } from "@tanstack/react-router";
 import { TimelineTable } from "@/components/document/timeline-table";
 import type { TimelineRow } from "@/lib/run-of-show";
@@ -69,7 +70,7 @@ export function SamplePreview() {
               </div>
             </div>
             <Link
-              to="/generate"
+              to="/app/new" search={{ new: true }} onClick={startNewEvent}
               className="block w-full rounded-md bg-navy py-2.5 text-center text-xs font-bold uppercase tracking-widest text-navy-foreground"
             >
               New event

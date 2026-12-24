@@ -92,7 +92,7 @@ it("refreshes the list after duplicating without switching the current event", a
 it("provides setup/import navigation for an empty list", async () => {
   mocked.query.data = [];
   await render();
-  expect(container.querySelector('a[href="/app/new"]')).not.toBeNull();
+  expect(container.querySelector('a[href^="/app/new"]')).not.toBeNull();
   expect(container.querySelector('a[href="/app/import"]')).not.toBeNull();
 });
 it("retries a failed list read rather than offering empty-list actions", async () => {
@@ -100,5 +100,5 @@ it("retries a failed list read rather than offering empty-list actions", async (
   await render();
   await act(async () => button("Retry").click());
   expect(mocked.refetch).toHaveBeenCalledOnce();
-  expect(container.querySelector('a[href="/app/new"]')).toBeNull();
+  expect(container.querySelector('a[href^="/app/new"]')).toBeNull();
 });

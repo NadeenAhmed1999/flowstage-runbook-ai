@@ -4,7 +4,7 @@ import { Menu } from "lucide-react";
 import { AccountMenu, useAuthState, useCurrentPath } from "@/components/app-shell/account-menu";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { resetSavedEvent } from "@/hooks/use-saved-event";
+import { startNewEvent } from "@/components/app-shell/new-event";
 
 const SOLUTIONS = [
   { to: "/solutions/healthcare-conferences", label: "Healthcare Conferences" },
@@ -72,8 +72,7 @@ export function SiteNav() {
             <AccountMenu />
           </div>
           <Link
-            to="/generate"
-            onClick={() => resetSavedEvent()}
+            to="/app/new" search={{ new: true }} onClick={startNewEvent}
             className="inline-flex min-h-11 items-center rounded-md bg-navy px-3.5 py-1.5 text-sm font-medium text-navy-foreground shadow-sm hover:bg-navy/90 transition-colors"
           >
             New event

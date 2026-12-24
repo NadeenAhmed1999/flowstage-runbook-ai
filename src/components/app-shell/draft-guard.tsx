@@ -5,7 +5,8 @@ import { toast } from "sonner";
 import { useEvent } from "@/components/event-context";
 import { useAuthState, useCurrentPath } from "@/components/app-shell/account-menu";
 import { getSavedState, resetSavedEvent, restoreSavedLink, useSavedEvent } from "@/hooks/use-saved-event";
-import { DRAFT_KEY, parseDraft, seedSnapshot, serializeDraft, snapshotOf } from "@/lib/event-draft";
+import { DRAFT_KEY, parseDraft, serializeDraft, snapshotOf } from "@/lib/event-draft";
+import { hasUnsavedEdits, isBlankEvent } from "@/lib/new-event";
 import { SAVE_FAILED_MESSAGE } from "@/lib/event-store";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,7 +43,8 @@ export function DraftGuard() {
       if (d) {
         setEvent(d.event);
         restoreSavedLink(d.savedId, d.saved ? snapshotOf(d.event) : null);
-        setRestored(!d.saved);
+        // A blank new event that was never typed into is kept, but it is not "restored edits".
+        setRestored(!d.saved && !isBlankEvent(d.event));
       }
     } catch { /* storage unavailable */ }
     ready.current = true;
@@ -56,18 +58,20 @@ export function DraftGuard() {
   }, [userId, savedId]);
   useEffect(() => {
     if (epoch > 0) replaceAi(null);
+    // A "New event" action replaced the event: the restored-edits banner no longer applies.
+    if (epoch > 0 && isBlankEvent(event)) setRestored(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [epoch]);
 
   useEffect(() => {
-    const snap = snapshotOf(event);
-    dirty.current = snap !== (savedSnapshot ?? seedSnapshot());
+    dirty.current = hasUnsavedEdits(event, { savedId, savedSnapshot });
     if (!ready.current) return;
     const t = setTimeout(() => {
       try {
         // A saved event stays on the device too, so a reload reopens it instead of the sample.
         const linked = getSavedState().savedId;
-        if (dirty.current || linked) localStorage.setItem(DRAFT_KEY, serializeDraft(event, linked, !dirty.current));
+        // A blank new event stays too, so a reload keeps the empty form instead of the sample.
+        if (dirty.current || linked || isBlankEvent(event)) localStorage.setItem(DRAFT_KEY, serializeDraft(event, linked, !dirty.current));
         else localStorage.removeItem(DRAFT_KEY);
       } catch { /* quota or private mode */ }
     }, 500);

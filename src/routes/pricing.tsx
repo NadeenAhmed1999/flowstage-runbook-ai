@@ -1,3 +1,4 @@
+import { startNewEvent } from "@/components/app-shell/new-event";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Check } from "lucide-react";
@@ -37,7 +38,7 @@ function PricingPage() {
       </ul>
       <p className="mt-6 text-sm leading-6 text-muted-foreground">Paid plans will be announced later; early users will be told first</p>
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <Button asChild className="min-h-11"><Link to="/app/new">New event</Link></Button>
+        <Button asChild className="min-h-11"><Link to="/app/new" search={{ new: true }} onClick={startNewEvent}>New event</Link></Button>
         <Button asChild variant="link" className="min-h-11"><Link to="/auth" search={{ next: "/app/new" }}>Sign in</Link></Button>
       </div>
     </article>

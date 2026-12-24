@@ -1,3 +1,4 @@
+import { startNewEvent } from "@/components/app-shell/new-event";
 import { Link } from "@tanstack/react-router";
 
 export function Hero() {
@@ -16,7 +17,7 @@ export function Hero() {
       </p>
       <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
         <Link
-          to="/generate"
+          to="/app/new" search={{ new: true }} onClick={startNewEvent}
           className="group inline-flex items-center gap-1.5 rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground shadow-sm transition-all duration-200 hover:bg-accent/90 hover:shadow-md hover:-translate-y-px"
         >
           Create your first event

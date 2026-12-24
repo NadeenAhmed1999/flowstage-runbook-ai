@@ -1,3 +1,4 @@
+import { startNewEvent } from "@/components/app-shell/new-event";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -32,7 +33,7 @@ function EventCounts({ sessions, people, partCount }: { sessions: number; people
 }
 
 function SetupActions() {
-  return <Button asChild className="min-h-11"><Link to="/app/new">New event</Link></Button>;
+  return <Button asChild className="min-h-11"><Link to="/app/new" search={{ new: true }} onClick={startNewEvent}>New event</Link></Button>;
 }
 
 function EventsPage() {
