@@ -4,6 +4,7 @@ import { useEvent } from "@/components/event-context";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import { talentSummary } from "@/lib/talent-summary";
+import { SpeakerItemsRow, SpeakerItemsSummary, useSpeakerLinks } from "@/components/talent/speaker-items";
 
 export const Route = createFileRoute("/app/talent")({
   head: () => ({ meta: [
@@ -19,6 +20,8 @@ export const Route = createFileRoute("/app/talent")({
 function TalentPage() {
   const { event } = useEvent();
   const summary = talentSummary(event);
+  const links = useSpeakerLinks();
+  const speakerIds = summary.people.filter(person => person.duties.includes("Speaker")).map(person => person.id);
   const edit = <Button asChild variant="outline" className="min-h-11"><Link to="/app/new" hash="people">Edit event details</Link></Button>;
   return <>
     <AppTopbar breadcrumb="People" title="Talent" primary="none" subtitle={event.name} />
@@ -28,6 +31,7 @@ function TalentPage() {
           {summary.people.length > 0 && <p className="text-sm text-muted-foreground">{summary.speakers} speakers · {summary.moderators} moderators · {summary.sessionsWithoutSpeaker} sessions without a speaker</p>}
           {summary.people.length > 0 && edit}
         </div>
+        <SpeakerItemsSummary links={links} speakerIds={speakerIds} />
         {summary.people.length === 0 ? <EmptyState title="No speakers or moderators" description="No people have been added to this event." action={edit} /> :
           <ul className="divide-y divide-border">
             {summary.people.map(person => <li key={person.id} className="grid gap-3 py-5 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
@@ -43,6 +47,7 @@ function TalentPage() {
                   <p className="mt-1 text-xs text-muted-foreground">Day {session.day} · {session.start ? `${session.start}${session.end ? `–${session.end}` : ""}` : "Time not specified"}{session.partName ? ` · ${session.partName}` : ""}</p>
                 </li>)}
               </ul>
+              {person.duties.includes("Speaker") && <SpeakerItemsRow links={links} personId={person.id} name={person.name} />}
             </li>)}
           </ul>}
       </div>

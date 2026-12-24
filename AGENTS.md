@@ -26,5 +26,6 @@
 - AI server functions use requireSupabaseAuth + limitedValidator (ai-limits); briefing/Copilot use generateValidatedJSON with lenient normalizers; UI maps failures via friendlyAiError. Why: signed-out/oversized calls never reach the model and failures stay readable.
 - Live actions stay on /app/live via useLiveActions/selectLiveView; planning keeps Fixed start and read-only actual chips. Why: uncluttered planning, unchanged live behavior.
 - The device draft also keeps a saved event (flagged `saved`, with its saved link) so a reload reopens it instead of the sample; only an unlinked seed-identical event clears the draft. Why: the saved link lives in memory only, so a refresh after Save used to drop the user back to the sample.
-- AI summary uses useAiSummary; exports use ExportMenu; results persist only in event-context/events.ai_results with OutOfDate badges. Full document tabs use URL search/run-of-show-view; phone controls are compact and the formal title is print-only.
+- AI summary uses useAiSummary; exports use ExportMenu; results persist only in event-context/events.ai_results with OutOfDate badges. Full document tabs use URL search/run-of-show-view; the formal title is print-only.
+- Speaker pages: see src/lib/AGENTS.md.
 - User-facing names are "AI summary", "AI review", "Automatic checks", "run-of-show" (never "run sheet"), "New event" and "Edit event details" (/app/new, section hashes); identifiers and AI prompts keep their old names.

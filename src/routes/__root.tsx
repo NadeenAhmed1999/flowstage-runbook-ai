@@ -105,18 +105,20 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isApp = pathname.startsWith("/app");
+  // The private speaker page is a standalone page: no site menu, footer or draft banner.
+  const isSpeakerPage = pathname.startsWith("/speaker/");
   const hasPhoneNav = isApp || ["/run-of-show"].includes(pathname);
   return (
     <QueryClientProvider client={queryClient}>
       <EventProvider>
         <SignOutReset />
-        <DraftGuard />
+        {!isSpeakerPage && <DraftGuard />}
         <div className="flex min-h-screen flex-col bg-background">
-          {!isApp && <SiteNav />}
+          {!isApp && !isSpeakerPage && <SiteNav />}
           <main className={hasPhoneNav ? "flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0" : "flex-1"}>
             <Outlet />
           </main>
-          {!isApp && <SiteFooter />}
+          {!isApp && !isSpeakerPage && <SiteFooter />}
           {hasPhoneNav && <MobileNav />}
         </div>
         <Toaster />

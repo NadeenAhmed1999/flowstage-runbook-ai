@@ -38,6 +38,7 @@ import { Route as SolutionsCorporateSummitsRouteImport } from './routes/solution
 import { Route as SolutionsEventAgenciesRouteImport } from './routes/solutions.event-agencies'
 import { Route as SolutionsExecutiveForumsRouteImport } from './routes/solutions.executive-forums'
 import { Route as SolutionsHealthcareConferencesRouteImport } from './routes/solutions.healthcare-conferences'
+import { Route as SpeakerTokenRouteImport } from './routes/speaker.$token'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 
@@ -191,6 +192,11 @@ const SolutionsHealthcareConferencesRoute =
     path: '/healthcare-conferences',
     getParentRoute: () => SolutionsRoute,
   } as any)
+const SpeakerTokenRoute = SpeakerTokenRouteImport.update({
+  id: '/speaker/$token',
+  path: '/speaker/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   id: '/.lovable/oauth/consent',
   path: '/.lovable/oauth/consent',
@@ -231,6 +237,7 @@ export interface FileRoutesByFullPath {
   '/solutions/event-agencies': typeof SolutionsEventAgenciesRoute
   '/solutions/executive-forums': typeof SolutionsExecutiveForumsRoute
   '/solutions/healthcare-conferences': typeof SolutionsHealthcareConferencesRoute
+  '/speaker/$token': typeof SpeakerTokenRoute
   '/app/': typeof AppIndexRoute
   '/solutions/': typeof SolutionsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
@@ -262,6 +269,7 @@ export interface FileRoutesByTo {
   '/solutions/event-agencies': typeof SolutionsEventAgenciesRoute
   '/solutions/executive-forums': typeof SolutionsExecutiveForumsRoute
   '/solutions/healthcare-conferences': typeof SolutionsHealthcareConferencesRoute
+  '/speaker/$token': typeof SpeakerTokenRoute
   '/app': typeof AppIndexRoute
   '/solutions': typeof SolutionsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
@@ -296,6 +304,7 @@ export interface FileRoutesById {
   '/solutions/event-agencies': typeof SolutionsEventAgenciesRoute
   '/solutions/executive-forums': typeof SolutionsExecutiveForumsRoute
   '/solutions/healthcare-conferences': typeof SolutionsHealthcareConferencesRoute
+  '/speaker/$token': typeof SpeakerTokenRoute
   '/app/': typeof AppIndexRoute
   '/solutions/': typeof SolutionsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
@@ -331,6 +340,7 @@ export interface FileRouteTypes {
     | '/solutions/event-agencies'
     | '/solutions/executive-forums'
     | '/solutions/healthcare-conferences'
+    | '/speaker/$token'
     | '/app/'
     | '/solutions/'
     | '/.lovable/oauth/consent'
@@ -362,6 +372,7 @@ export interface FileRouteTypes {
     | '/solutions/event-agencies'
     | '/solutions/executive-forums'
     | '/solutions/healthcare-conferences'
+    | '/speaker/$token'
     | '/app'
     | '/solutions'
     | '/.lovable/oauth/consent'
@@ -395,6 +406,7 @@ export interface FileRouteTypes {
     | '/solutions/event-agencies'
     | '/solutions/executive-forums'
     | '/solutions/healthcare-conferences'
+    | '/speaker/$token'
     | '/app/'
     | '/solutions/'
     | '/.lovable/oauth/consent'
@@ -417,6 +429,7 @@ export interface RootRouteChildren {
   SolutionsRoute: typeof SolutionsRouteWithChildren
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  SpeakerTokenRoute: typeof SpeakerTokenRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
 }
@@ -626,6 +639,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SolutionsHealthcareConferencesRouteImport
       parentRoute: typeof SolutionsRoute
     }
+    '/speaker/$token': {
+      id: '/speaker/$token'
+      path: '/speaker/$token'
+      fullPath: '/speaker/$token'
+      preLoaderRoute: typeof SpeakerTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/.lovable/oauth/consent': {
       id: '/.lovable/oauth/consent'
       path: '/.lovable/oauth/consent'
@@ -706,6 +726,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
+  SpeakerTokenRoute: SpeakerTokenRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
 }

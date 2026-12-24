@@ -81,6 +81,69 @@ export type Database = {
         }
         Relationships: []
       }
+      speaker_submissions: {
+        Row: {
+          bio: string
+          created_at: string
+          deadline: string | null
+          dietary_needs: string
+          event_id: string
+          headshot_path: string | null
+          id: string
+          person_id: string
+          session_abstract: string
+          session_title: string
+          slides_name: string | null
+          slides_path: string | null
+          token: string
+          travel_details: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bio?: string
+          created_at?: string
+          deadline?: string | null
+          dietary_needs?: string
+          event_id: string
+          headshot_path?: string | null
+          id?: string
+          person_id: string
+          session_abstract?: string
+          session_title?: string
+          slides_name?: string | null
+          slides_path?: string | null
+          token?: string
+          travel_details?: string
+          updated_at?: string
+        }
+        Update: {
+          bio?: string
+          created_at?: string
+          deadline?: string | null
+          dietary_needs?: string
+          event_id?: string
+          headshot_path?: string | null
+          id?: string
+          person_id?: string
+          session_abstract?: string
+          session_title?: string
+          slides_name?: string | null
+          slides_path?: string | null
+          token?: string
+          travel_details?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "speaker_submissions_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -88,6 +151,10 @@ export type Database = {
     Functions: {
       event_access: {
         Args: { _event_id: string; _user_id: string }
+        Returns: string
+      }
+      regenerate_speaker_link: {
+        Args: { _submission_id: string }
         Returns: string
       }
     }

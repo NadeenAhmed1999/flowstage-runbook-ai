@@ -118,3 +118,5 @@
 - [x] AI-mapped breaks keep their day (required + retry + missing-day warning; breaks-only-day warning)
 - [x] Setup speaker/moderator picker: assigned chips + searchable Assign dropdown
 - [x] Job B: AI results saved with the event (events.ai_results), schedule hash, Out of date badges; signed-in save/reopen not browser-checked
+- [x] Private speaker pages: speaker_submissions table, private file stores, /speaker/<token> page, Talent page completion, copy/regenerate link and deadlines; 17 new tests; 390/1280 browser check of the public page with invented data (removed after)
+- [ ] Speaker pages, signed in: Talent page controls (create/copy/regenerate/deadline, view files) not browser-checked; files are not removed from storage when an event is deleted
