@@ -43,6 +43,13 @@
       "when": 1798114144696,
       "tag": "0005_restrict_event_access_execute",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798126975305,
+      "tag": "0006_lock_down_table_privileges",
+      "breakpoints": true
     }
   ]
 }
