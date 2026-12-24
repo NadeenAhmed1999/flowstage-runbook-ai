@@ -1,5 +1,9 @@
 # FlowStage roadmap
 
+## Current: Job C navigation only
+- [x] URL-backed Full document tabs, grouped checks, collapsed phone cards, day filters and Jump to now
+- [x] Existing generation/persistence unchanged; 242 tests, build/typecheck, phone/desktop browser checks, no network writes
+
 ## Current: private-beta clean-up only
 - [x] Gate live-log timing prompts to the item's real calendar day; test valid and invalid dates
 - [x] Label generated cues as suggestions and prefer user-entered notes

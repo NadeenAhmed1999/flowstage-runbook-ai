@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, Wrench, Pin } from "lucide-react";
 import {
   EQUIPMENT_LABEL,
@@ -19,6 +19,7 @@ import { Link } from "@tanstack/react-router";
 import { useEvent } from "@/components/event-context";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
+import { filterScheduleDay, jumpTarget, missingItemFields, scheduleDays, type DayFilter } from "@/lib/run-of-show-view";
 
 type View = "full" | "production" | "room" | "speaker";
 const VIEWS: { id: View; label: string }[] = [
@@ -80,19 +81,23 @@ function typeTone(i: ProgrammeItem): string {
   return "border-l-foreground/40";
 }
 
-export function OpsRunOfShow({ ops, setOps }: { ops: OpsModel; setOps?: (m: OpsModel) => void }) {
-  const { reset } = useEvent();
+export function OpsRunOfShow({ ops, setOps, documentTabBar = false }: { ops: OpsModel; setOps?: (m: OpsModel) => void; documentTabBar?: boolean }) {
+  const { reset, event } = useEvent();
+  const rootRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>("full");
   const [track, setTrack] = useState<string>("all");
+  const [day, setDay] = useState<DayFilter>("all");
   const [open, setOpen] = useState<Record<string, boolean>>({});
 
   const tracks = useMemo(() => [...new Set(ops.items.map((i) => i.track).filter(Boolean))] as string[], [ops]);
+  const days = useMemo(() => scheduleDays(ops.items), [ops]);
+  const selectedDay: DayFilter = day === "all" || days.includes(day) ? day : "all";
   const filtered = useMemo(
-    () => ops.items.filter((i) => track === "all" || !i.track || i.track === track),
-    [ops, track],
+    () => filterScheduleDay(ops.items.filter((i) => track === "all" || !i.track || i.track === track), selectedDay),
+    [ops, track, selectedDay],
   );
   const bands = useMemo(() => buildBands(filtered), [filtered]);
-  const setups = useMemo(() => deriveSetupBlocks(ops), [ops]);
+  const setups = useMemo(() => deriveSetupBlocks(ops).filter((setup) => selectedDay === "all" || setup.day === selectedDay), [ops, selectedDay]);
   
 
   const roomName = (id: string) => ops.rooms.find((r) => r.id === id)?.name ?? id;
@@ -103,20 +108,38 @@ export function OpsRunOfShow({ ops, setOps }: { ops: OpsModel; setOps?: (m: OpsM
   const setStatus = (id: string, status: ItemStatus) =>
     setOps?.({ ...ops, items: ops.items.map((i) => (i.id === id ? { ...i, status } : i)) });
 
+  const setAllOpen = (value: boolean) => setOpen((current) => {
+    const next = { ...current };
+    for (const item of filtered) next[item.id] = value;
+    return next;
+  });
+
+  const jumpToNow = () => {
+    const target = jumpTarget(filtered, selectedDay, event.date);
+    if (!target) return;
+    const cards = rootRef.current?.querySelectorAll<HTMLElement>("[data-item-id]") ?? [];
+    const card = Array.from(cards).find((element) => element.dataset["itemId"] === target.id && element.getClientRects().length > 0);
+    card?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const renderCell = (i: ProgrammeItem, mobile = false) => {
     const pause = isPause(i);
     const reqs = reqsFor(i);
     const isOpen = open[i.id];
+    const expanded = mobile ? isOpen === true : isOpen !== false;
+    const missing = missingItemFields(i);
     const customCue = i.notes?.trim();
+    const collapsedRoom = i.room.value ? roomName(i.room.value) : "";
+    const collapsedSpeakers = i.speakers.value?.length ? people(i.speakers.value) : "";
     return (
-      <div key={i.id} className={`rounded-md border border-border border-l-4 ${typeTone(i)} bg-background`} data-testid="ops-item" data-track={effectiveTrack(ops, i) ?? ""} data-day={i.day} data-start={i.start}>
+      <div key={i.id} className={`scroll-mt-44 rounded-md border border-border border-l-4 ${typeTone(i)} bg-background`} data-testid="ops-item" data-item-id={i.id} data-track={effectiveTrack(ops, i) ?? ""} data-day={i.day} data-start={i.start}>
         <button
           type="button"
-          onClick={() => setOpen((o) => ({ ...o, [i.id]: !o[i.id] }))}
-          className="flex w-full items-start gap-2 px-3 py-2 text-left"
-          aria-expanded={!!isOpen}
+          onClick={() => setOpen((o) => ({ ...o, [i.id]: !expanded }))}
+          className="flex w-full flex-wrap items-start gap-2 px-3 py-2 text-left"
+          aria-expanded={expanded}
         >
-          {isOpen ? <ChevronDown className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" /> : <ChevronRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
+          {expanded ? <ChevronDown className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" /> : <ChevronRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
           <div className="min-w-0 flex-1">
             {mobile && <p className="mb-1 text-xs text-muted-foreground">Day {i.day} · {i.start || "Time not specified"}–{i.end} · {Math.max(0, toMin(i.end) - toMin(i.start))} min</p>}
             <div className="flex flex-wrap items-center gap-1.5">
@@ -126,8 +149,18 @@ export function OpsRunOfShow({ ops, setOps }: { ops: OpsModel; setOps?: (m: OpsM
               <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{i.type.replace(/-/g, " ")}</span>
             </div>
             <p className={`mt-0.5 text-sm font-semibold leading-snug ${pause ? "text-muted-foreground" : "text-foreground"}`}>{i.title}</p>
+            {!mobile && !expanded && <p className="mb-1 text-xs text-muted-foreground">{i.start || "Time not specified"}–{i.end} · {Math.max(0, toMin(i.end) - toMin(i.start))} min</p>}
+            {!expanded && (
+              <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+                {collapsedRoom && <span>{collapsedRoom}</span>}
+                {collapsedSpeakers && <span>{collapsedSpeakers}</span>}
+                <span data-testid="item-completeness" className={missing.length ? "rounded bg-secondary px-1.5 py-0.5 text-secondary-foreground" : ""}>
+                  {missing.length ? `Missing: ${missing.join(", ")}` : "Complete"}
+                </span>
+              </div>
+            )}
           </div>
-          <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
+          <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1">
             <span className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase ${statusTone[i.status]}`}>{STATUS_LABEL[i.status]}</span>
             {i.actualStart && <span className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[9px] font-semibold text-secondary-foreground">Started {i.actualStart}</span>}
             {i.actualEnd && <span className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[9px] font-semibold text-secondary-foreground">Ended {i.actualEnd}</span>}
@@ -139,7 +172,7 @@ export function OpsRunOfShow({ ops, setOps }: { ops: OpsModel; setOps?: (m: OpsM
           <Button variant={i.pinned ? "secondary" : "outline"} size="sm" className="min-h-11 text-xs" aria-pressed={!!i.pinned} title="Fixed start" onClick={() => setOps({ ...ops, items: ops.items.map(item => item.id === i.id ? { ...item, pinned: !item.pinned } : item) })}><Pin className="h-4 w-4" fill={i.pinned ? "currentColor" : "none"} />{i.pinned ? "Fixed start · on" : "Fixed start"}</Button>
         </div>}
 
-        {!pause && (
+        {expanded && !pause && (
           <dl className="grid grid-cols-1 gap-x-3 gap-y-1 border-t border-border/60 px-3 py-2 text-[11px] md:grid-cols-3">
             {(view === "full" || view === "room" || view === "production") && (
               <Cell k="Room"><FieldText f={i.room} render={roomName} unknownLabel="Room not specified" /></Cell>
@@ -177,14 +210,14 @@ export function OpsRunOfShow({ ops, setOps }: { ops: OpsModel; setOps?: (m: OpsM
             )}
           </dl>
         )}
-        {pause && view === "full" && (
+        {expanded && pause && view === "full" && (
           <div className="border-t border-border/60 px-3 py-1.5 text-[11px] text-muted-foreground">
             Location: <FieldText f={i.room} render={roomName} unknownLabel="Catering area not specified" /> · {customCue ? "Cue" : "Suggested cue"}: <span className={customCue ? "text-foreground" : "italic"}>{customCue || cueFor(i)}</span>
             {reqs.length > 0 && <> · {reqs.map((r) => `${REQUIREMENT_LABEL[r.kind]}: ${INFO_STATE_LABEL[r.state]}`).join(" · ")}</>}
           </div>
         )}
 
-        {isOpen && (
+        {expanded && (
           <div className="space-y-2 border-t border-border/60 bg-surface/50 px-3 py-2 text-[11px]">
             {i.notes && <p className="text-foreground/90">{i.notes}</p>}
             <p className="text-muted-foreground">
@@ -220,7 +253,7 @@ export function OpsRunOfShow({ ops, setOps }: { ops: OpsModel; setOps?: (m: OpsM
         const dayBands = scheduleBands.filter((b) => b.day === day);
         return (
           <section key={day}>
-            <h4 className="sticky top-0 z-10 border-b border-navy/20 bg-background/95 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-navy backdrop-blur">
+            <h4 className="border-b border-navy/20 bg-background/95 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-navy">
               Day {day}
             </h4>
             <div className="mt-2 space-y-2">
@@ -261,7 +294,7 @@ export function OpsRunOfShow({ ops, setOps }: { ops: OpsModel; setOps?: (m: OpsM
     ...(view === "speaker" ? [] : setups).map(setup => ({ day: setup.day, start: setup.start, id: setup.id, item: undefined as ProgrammeItem | undefined, setup })),
   ].sort((a,b) => a.day - b.day || toMin(a.start) - toMin(b.start) || a.id.localeCompare(b.id));
   return (
-    <div className="space-y-4" data-testid="ops-run-of-show">
+    <div ref={rootRef} className="space-y-4" data-testid="ops-run-of-show">
       {ops.items.length === 0 && (
         <EmptyState
           title="No programme items"
@@ -287,6 +320,25 @@ export function OpsRunOfShow({ ops, setOps }: { ops: OpsModel; setOps?: (m: OpsM
           </div>
         )}
       </div>
+
+      {days.length > 0 && (
+        <div className={`no-print sticky ${documentTabBar ? "top-[6.25rem]" : "top-0"} z-30 -mx-1 flex items-center gap-2 border-y border-border bg-background/95 px-1 py-1 backdrop-blur`} data-testid="day-filter">
+          <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
+            <button type="button" aria-pressed={selectedDay === "all"} onClick={() => setDay("all")} className={`min-h-11 shrink-0 rounded px-3 text-xs font-medium ${selectedDay === "all" ? "bg-navy text-navy-foreground" : "text-muted-foreground hover:bg-surface"}`}>All days</button>
+            {days.map((dayNumber) => (
+              <button key={dayNumber} type="button" aria-pressed={selectedDay === dayNumber} onClick={() => setDay(dayNumber)} className={`min-h-11 shrink-0 rounded px-3 text-xs font-medium ${selectedDay === dayNumber ? "bg-navy text-navy-foreground" : "text-muted-foreground hover:bg-surface"}`}>Day {dayNumber}</button>
+            ))}
+          </div>
+          {filtered.length > 0 && <button type="button" onClick={jumpToNow} className="min-h-11 shrink-0 rounded border border-border px-2.5 text-xs font-medium text-foreground hover:bg-surface">Jump to now</button>}
+        </div>
+      )}
+
+      {filtered.length > 0 && (
+        <div className="no-print flex items-center justify-end gap-3 text-xs">
+          <button type="button" onClick={() => setAllOpen(true)} className="min-h-11 font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Expand all</button>
+          <button type="button" onClick={() => setAllOpen(false)} className="min-h-11 font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Collapse all</button>
+        </div>
+      )}
 
       <div className="grid gap-3 rounded-md border border-border bg-surface/60 p-3 text-xs sm:grid-cols-3">
         <div>

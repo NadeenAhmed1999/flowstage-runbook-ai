@@ -12,7 +12,7 @@ import { useEvent } from "@/components/event-context";
 import { SaveControls } from "@/components/app-shell/save-controls";
 import { buildTimeline } from "@/lib/run-of-show";
 import { OpsRunOfShow } from "@/components/document/ops-run-of-show";
-import { ConflictsPanel } from "@/components/document/conflicts-panel";
+import { ConflictsPanel, splitConflicts } from "@/components/document/conflicts-panel";
 import { buildOperationsBrief } from "@/lib/event-brief";
 import { AiRunSheet } from "@/components/document/ai-run-sheet";
 import { SmartReviewPanel } from "@/components/document/smart-review";
@@ -21,8 +21,14 @@ import { ReadinessScorePanel } from "@/components/document/readiness-score";
 import { CopilotPanel } from "@/components/document/copilot-panel";
 import { reviewRunSheet, type SmartReview } from "@/lib/smart-review.functions";
 import { scoreReadiness, type ReadinessReport } from "@/lib/readiness-score.functions";
+import type { BriefingAudience } from "@/lib/generate-briefing.functions";
+import { DOCUMENT_TABS, normalizeDocumentTab, type DocumentTab } from "@/lib/run-of-show-view";
 
 export const Route = createFileRoute("/run-of-show")({
+  validateSearch: (search: Record<string, unknown>): { tab?: string } => {
+    const tab = search["tab"];
+    return typeof tab === "string" ? { tab } : {};
+  },
   head: () => ({
     meta: [
       { title: "Run-of-show document · FlowStage" },
@@ -44,6 +50,8 @@ export const Route = createFileRoute("/run-of-show")({
 });
 
 function RunOfShowPage() {
+  const { tab } = Route.useSearch();
+  const selectedTab = normalizeDocumentTab(tab);
   const { event, runSheet, ops, setOps, ai: aiResults, scheduleHash, setAiResult } = useEvent();
   const operationsBrief = buildOperationsBrief(ops);
   const ai = useAiSummary();
@@ -58,6 +66,9 @@ function RunOfShowPage() {
   const [readinessLoading, setReadinessLoading] = useState(false);
   const [readinessError, setReadinessError] = useState<string | null>(null);
   const rows = buildTimeline(event);
+  const openChecks = splitConflicts(ops).open.length;
+  const briefAudiences = Object.keys(aiResults.briefs) as BriefingAudience[];
+  const briefsStale = briefAudiences.some((audience) => isStale(aiResults, `briefs.${audience}`, scheduleHash));
 
   const buildReviewInput = () => ({
     eventName: event.name,
@@ -153,9 +164,16 @@ function RunOfShowPage() {
     : "";
 
   const startTime = rows[0]?.time ?? "—";
+  const tabState = (id: DocumentTab): "stale" | "missing" | null => {
+    if (id === "summary") return !runSheet ? "missing" : isStale(aiResults, "runSheet", scheduleHash) ? "stale" : null;
+    if (id === "readiness") return !readiness ? "missing" : isStale(aiResults, "readiness", scheduleHash) ? "stale" : null;
+    if (id === "review") return !review ? "missing" : isStale(aiResults, "aiReview", scheduleHash) ? "stale" : null;
+    if (id === "briefs") return briefAudiences.length === 0 ? "missing" : briefsStale ? "stale" : null;
+    return null;
+  };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-12 sm:px-6 md:pb-12">
       {/* Toolbar */}
       <div className="no-print mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -193,149 +211,102 @@ function RunOfShowPage() {
         </div>
       </div>
 
+      <nav aria-label="Document sections" className="no-print sticky top-14 z-40 -mx-4 flex overflow-x-auto border-y border-border bg-background/95 backdrop-blur sm:-mx-6" data-testid="document-tabs">
+        {DOCUMENT_TABS.map((documentTab) => {
+          const state = tabState(documentTab.id);
+          return (
+            <Link
+              key={documentTab.id}
+              to="/run-of-show"
+              search={(previous) => ({ ...previous, tab: documentTab.id })}
+              aria-current={selectedTab === documentTab.id ? "page" : undefined}
+              className={`flex h-11 shrink-0 items-center gap-1.5 border-b-2 px-3 text-xs font-medium ${selectedTab === documentTab.id ? "border-accent text-navy" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+            >
+              <span>{documentTab.label}</span>
+              {documentTab.id === "checks" && <span className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[10px] text-secondary-foreground">{openChecks}</span>}
+              {state && <span role="img" aria-label={state === "stale" ? "Out of date" : "Not generated yet"} title={state === "stale" ? "Out of date" : "Not generated yet"} className={`h-1.5 w-1.5 rounded-full ${state === "stale" ? "bg-amber-500" : "bg-muted-foreground/50"}`} />}
+            </Link>
+          );
+        })}
+      </nav>
 
-      {error && (
-        <div className="no-print mb-6 animate-fade-in">
-          <InlineError message={error} onRetry={loading ? undefined : handleGenerate} />
+      <div className="mt-6">
+        <div className="no-print" hidden={selectedTab !== "checks"}>
+          <ConflictsPanel ops={ops} setOps={setOps} />
         </div>
-      )}
 
-      {loading && !runSheet && (
-        <div className="no-print mb-6 space-y-3 rounded-sm border border-border bg-surface p-6 animate-fade-in">
-          <div className="flex items-center gap-3">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-accent" />
-            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-accent">
-              AI generating production document
-            </p>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Calling cues, sequencing transitions, drafting backstage notes…
-          </p>
-          <div className="space-y-2">
-            <div className="shimmer h-2 w-3/4" />
-            <div className="shimmer h-2 w-2/3" />
-            <div className="shimmer h-2 w-5/6" />
-          </div>
-        </div>
-      )}
-
-      {!runSheet && !loading && !error && (
-        <div className="no-print mb-6 rounded-sm border border-dashed border-border bg-surface p-4 text-sm text-muted-foreground">
-          AI summary and timeline: Not generated yet. Press "AI summary" to create them.
-        </div>
-      )}
-
-      <div className="no-print mb-6">
-        <ConflictsPanel ops={ops} setOps={setOps} />
-      </div>
-
-      {(
-        <div className="mb-6">
-          <ReadinessScorePanel
-            report={readiness}
-            loading={readinessLoading}
-            error={readinessError}
-            onRun={handleScore}
-            stale={isStale(aiResults, "readiness", scheduleHash)}
-            summary={summary}
-          />
-        </div>
-      )}
-
-      {(
-        <div className="mb-6">
-          <SmartReviewPanel
-            review={review}
-            loading={reviewLoading}
-            error={reviewError}
-            onRun={handleReview}
-            stale={isStale(aiResults, "aiReview", scheduleHash)}
-          />
-        </div>
-      )}
-
-      {runSheet && (
-        <div className="no-print mb-6">
-          <CopilotPanel
-            event={event}
-            runSheet={runSheet}
-            readiness={readiness}
-            smartReview={review}
-          />
-        </div>
-      )}
-
-      {(
-        <div className="no-print mb-8">
-          <BriefingCenter event={event} runSheet={runSheet} summary={summary} />
-        </div>
-      )}
-
-      {/* Document */}
-      <article className="rounded-sm border border-border bg-background p-8 shadow-sm sm:p-12">
-        {/* Header */}
-        <header className="mb-10 flex flex-wrap items-end justify-between gap-6 border-b border-navy/10 pb-8">
-          <div>
-            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-accent">
-              Official Document // CONFIDENTIAL
-            </p>
-            <h2 className="mt-2 text-4xl font-bold tracking-tight text-navy">{event.name}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {event.type}
-              {formattedDate ? ` · ${formattedDate}` : ""}
-            </p>
-          </div>
-          <div className="text-right">
-            <p className="mt-1 text-xs text-muted-foreground">{startTime} START</p>
-          </div>
-        </header>
-
-        {/* Operational run-of-show */}
-        <section className="mb-10">
-          <h3 className="mb-4 font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-muted-foreground">
-            Operational run-of-show
-          </h3>
-          <OpsRunOfShow ops={ops} setOps={setOps} />
+        <section hidden={selectedTab !== "summary"} aria-label="AI summary">
+          {error && (
+            <div className="no-print mb-6 animate-fade-in">
+              <InlineError message={error} onRetry={loading ? undefined : handleGenerate} />
+            </div>
+          )}
+          {loading && !runSheet && (
+            <div className="no-print mb-6 space-y-3 rounded-sm border border-border bg-surface p-6 animate-fade-in">
+              <div className="flex items-center gap-3">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-accent" />
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-accent">AI generating production document</p>
+              </div>
+              <p className="text-sm text-muted-foreground">Calling cues, sequencing transitions, drafting backstage notes…</p>
+              <div className="space-y-2"><div className="shimmer h-2 w-3/4" /><div className="shimmer h-2 w-2/3" /><div className="shimmer h-2 w-5/6" /></div>
+            </div>
+          )}
+          {!runSheet && !loading && !error && (
+            <div className="no-print rounded-sm border border-dashed border-border bg-surface p-4 text-sm text-muted-foreground">
+              AI summary and timeline: Not generated yet. Press "AI summary" to create them.
+            </div>
+          )}
+          {runSheet && (
+            <section>
+              {isStale(aiResults, "runSheet", scheduleHash) && <OutOfDate onRefresh={handleGenerate} loading={loading} />}
+              <AiRunSheet sheet={runSheet} />
+            </section>
+          )}
         </section>
 
-        {runSheet ? (
-          <section className="mt-2">
-            {isStale(aiResults, "runSheet", scheduleHash) && <OutOfDate onRefresh={handleGenerate} loading={loading} />}
-            <AiRunSheet sheet={runSheet} />
-          </section>
-        ) : (
-          <div className="grid gap-8 md:grid-cols-2">
-            <NotesBlock title="Moderation Notes" items={moderationNotes} />
-            <NotesBlock title="Backstage Coordination" items={backstageNotes} />
-            <NotesBlock
-              title="AV Reminders"
-              items={[
-                event.avRequirements,
-                "Mic check 30 minutes prior to doors.",
-                "Confirm walk-on music levels with FOH.",
-                "Lower thirds queued in order of session.",
-              ].filter(Boolean)}
-            />
-            <NotesBlock
-              title="Operational Reminders"
-              items={[
-                "Stage manager calls all cues from booth.",
-                "Green Room A reserved for keynote speakers.",
-                "Holding area available stage-right 15 minutes before each session.",
-                event.sponsors.length
-                  ? `Sponsor acknowledgements: ${event.sponsors.map((s) => s.name).join(", ")}.`
-                  : "",
-              ].filter(Boolean)}
-            />
-          </div>
-        )}
+        <div hidden={selectedTab !== "readiness"}>
+          <ReadinessScorePanel report={readiness} loading={readinessLoading} error={readinessError} onRun={handleScore} stale={isStale(aiResults, "readiness", scheduleHash)} summary={summary} />
+        </div>
 
-        <footer className="mt-12 border-t border-border pt-6">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-            Generated by FlowStage · End of document
-          </p>
-        </footer>
-      </article>
+        <div hidden={selectedTab !== "review"}>
+          <SmartReviewPanel review={review} loading={reviewLoading} error={reviewError} onRun={handleReview} stale={isStale(aiResults, "aiReview", scheduleHash)} />
+        </div>
+
+        <div className="no-print space-y-6" hidden={selectedTab !== "briefs"}>
+          {runSheet && <CopilotPanel event={event} runSheet={runSheet} readiness={readiness} smartReview={review} />}
+          <BriefingCenter event={event} runSheet={runSheet} summary={summary} />
+        </div>
+
+        {/* Document */}
+        <article hidden={selectedTab !== "schedule"} className="rounded-sm border border-border bg-background p-4 shadow-sm sm:p-12">
+          <header className="mb-10 flex flex-wrap items-end justify-between gap-6 border-b border-navy/10 pb-8">
+            <div>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-accent">Official Document // CONFIDENTIAL</p>
+              <h2 className="mt-2 text-4xl font-bold tracking-tight text-navy">{event.name}</h2>
+              <p className="mt-2 text-sm text-muted-foreground">{event.type}{formattedDate ? ` · ${formattedDate}` : ""}</p>
+            </div>
+            <div className="text-right"><p className="mt-1 text-xs text-muted-foreground">{startTime} START</p></div>
+          </header>
+
+          <section className="mb-10">
+            <h3 className="mb-4 font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-muted-foreground">Operational run-of-show</h3>
+            <OpsRunOfShow ops={ops} setOps={setOps} documentTabBar />
+          </section>
+
+          {!runSheet && (
+            <div className="grid gap-8 md:grid-cols-2">
+              <NotesBlock title="Moderation Notes" items={moderationNotes} />
+              <NotesBlock title="Backstage Coordination" items={backstageNotes} />
+              <NotesBlock title="AV Reminders" items={[event.avRequirements, "Mic check 30 minutes prior to doors.", "Confirm walk-on music levels with FOH.", "Lower thirds queued in order of session."].filter(Boolean)} />
+              <NotesBlock title="Operational Reminders" items={["Stage manager calls all cues from booth.", "Green Room A reserved for keynote speakers.", "Holding area available stage-right 15 minutes before each session.", event.sponsors.length ? `Sponsor acknowledgements: ${event.sponsors.map((s) => s.name).join(", ")}.` : ""].filter(Boolean)} />
+            </div>
+          )}
+
+          <footer className="mt-12 border-t border-border pt-6">
+            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Generated by FlowStage · End of document</p>
+          </footer>
+        </article>
+      </div>
     </div>
   );
 }
@@ -343,18 +314,10 @@ function RunOfShowPage() {
 function NotesBlock({ title, items }: { title: string; items: string[] }) {
   return (
     <section className="rounded-lg border border-border bg-surface p-5">
-      <h4 className="font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-muted-foreground">
-        {title}
-      </h4>
+      <h4 className="font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-muted-foreground">{title}</h4>
       <ul className="mt-3 space-y-2 text-sm text-foreground/90">
-        {items.length === 0 && (
-          <li className="text-muted-foreground italic">No notes generated.</li>
-        )}
-        {items.map((n, i) => (
-          <li key={i} className="leading-relaxed">
-            <span className="text-accent">›</span> {n}
-          </li>
-        ))}
+        {items.length === 0 && <li className="text-muted-foreground italic">No notes generated.</li>}
+        {items.map((n, i) => <li key={i} className="leading-relaxed"><span className="text-accent">›</span> {n}</li>)}
       </ul>
     </section>
   );
