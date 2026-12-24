@@ -29,4 +29,4 @@
 - AI summary uses useAiSummary; exports use ExportMenu; results persist only in event-context/events.ai_results with OutOfDate badges. Full document tabs use URL search/run-of-show-view; the formal title is print-only.
 - Speaker pages: see src/lib/AGENTS.md.
 - User-facing names are "AI summary", "AI review", "Automatic checks", "run-of-show" (never "run sheet"), "New event" and "Edit event details" (/app/new, section hashes); identifiers and AI prompts keep their old names.
-- Id rule: inner ids are unique only per event; address as event id + inner id. See src/lib/AGENTS.md.
+- Id rule: inner ids are unique per event only; address as event id + inner id: src/lib/AGENTS.md.
