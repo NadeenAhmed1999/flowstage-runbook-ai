@@ -11,7 +11,7 @@
 - Run-of-show timing changes and live actual start/end use the pure shift-times/live-log helpers with UI safety guards and setOps for draft/save/Undo; pins and actual times persist in items JSON, per-day Latest end in ops.latestEnd. Why: live operations share existing persistence without schema or AI changes.
 
 - Excel and Word share one editable review reducer and convert only edited values; skipped sheets map on explicit opt-in and cache their result; AI-mapped missing dates default to empty and remain advisory. Why: edits reach creation without duplicate AI requests or blocking undated agendas.
-- Excel import part proposals and warnings run deterministically in the editable review, with source row/day/space metadata; accepted groups convert via parts-edit helpers. Why: source discrepancies stay advisory and row assignments remain user-controlled without changing operational conflict/readiness rules.
+- Excel import part proposals and warnings run deterministically in the editable review; accepted groups convert via parts-edit helpers. Why: discrepancies stay advisory and row assignments stay user-controlled.
 - App pages (including New event at /app/new and Import at /app/import) live under the /app layout and use AppTopbar; old /generate and /import are redirect-only routes driven by src/lib/app-routes. Why: every app page keeps sidebar/phone nav and old links keep working.
 - Overview derives summaries from the current event through overview-summary; example detection requires the original unchanged seed reference and no saved ID. Why: imported copies and personal edits must never be presented as example data.
 - Events uses account-keyed saved-list queries and event-list-summary adapters; duplication inserts a fresh ID without the source owner. Why: account changes cannot show cached lists from another account and copies belong to their creator.
@@ -29,3 +29,4 @@
 - AI summary uses useAiSummary; exports use ExportMenu; results persist only in event-context/events.ai_results with OutOfDate badges. Full document tabs use URL search/run-of-show-view; the formal title is print-only.
 - Speaker pages: see src/lib/AGENTS.md.
 - User-facing names are "AI summary", "AI review", "Automatic checks", "run-of-show" (never "run sheet"), "New event" and "Edit event details" (/app/new, section hashes); identifiers and AI prompts keep their old names.
+- Id rule: inner ids are unique only per event; address as event id + inner id. See src/lib/AGENTS.md.

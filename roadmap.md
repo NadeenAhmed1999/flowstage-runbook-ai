@@ -120,3 +120,8 @@
 - [x] Job B: AI results saved with the event (events.ai_results), schedule hash, Out of date badges; signed-in save/reopen not browser-checked
 - [x] Private speaker pages: speaker_submissions table, private file stores, /speaker/<token> page, Talent page completion, copy/regenerate link and deadlines; 17 new tests; 390/1280 browser check of the public page with invented data (removed after)
 - [ ] Speaker pages, signed in: Talent page controls (create/copy/regenerate/deadline, view files) not browser-checked; files are not removed from storage when an event is deleted
+
+## API readiness (from the plan)
+- [x] Job 1: access helper closed to signed-out visitors; "last updated" helper lookup path pinned; no table, field or rule changes. Signed-in load/save/duplicate not browser-checked (no test account)
+- [x] Job 2: id rule recorded in AGENTS.md; 7 id stability tests (v1 upgrade, v2, imported multi-part, duplicate, duplicate-id report)
+- Later, only when the API is built: Job 3 read shape, Job 4 time zone, the API itself
