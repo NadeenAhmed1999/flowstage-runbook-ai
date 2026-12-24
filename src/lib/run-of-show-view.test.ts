@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { confirmed, notRequired, unknown } from "@/lib/event-model";
+import { confirmed, notRequired, unknown, type Room } from "@/lib/event-model";
 import type { Conflict } from "@/lib/conflicts";
 import { sampleOps } from "@/lib/sample-summit-event";
 import {
@@ -9,6 +9,7 @@ import {
   missingItemFields,
   normalizeDocumentTab,
   scheduleDays,
+  venueRoomsSummary,
 } from "@/lib/run-of-show-view";
 
 const item = sampleOps.items[0];
@@ -43,6 +44,30 @@ describe("collapsed card completeness", () => {
     expect(missingItemFields({ ...item, room: unknown(), av: unknown(), owner: unknown() })).toEqual(["room", "AV", "owner"]);
     expect(missingItemFields({ ...item, room: confirmed("Main"), av: notRequired(), owner: confirmed("Avery") })).toEqual([]);
     expect(missingItemFields({ ...item, room: confirmed("Main"), av: confirmed([]), owner: confirmed("Avery") })).toEqual(["AV"]);
+  });
+});
+
+describe("compact venue summary", () => {
+  it("uses short empty labels", () => {
+    expect(venueRoomsSummary(sampleOps)).toBe("Venue: not set · Rooms: none");
+  });
+
+  it("names the venue and rooms that exist", () => {
+    const room: Room = {
+      id: "main",
+      name: "Main Hall",
+      purpose: "plenary",
+      capacity: confirmed(300),
+      layout: unknown(),
+      stage: unknown(),
+      equipmentState: "unknown",
+      equipment: [],
+    };
+    expect(venueRoomsSummary({
+      ...sampleOps,
+      venue: { name: confirmed("Convention Centre") },
+      rooms: [room],
+    })).toBe("Venue: Convention Centre · Rooms: Main Hall");
   });
 });
 

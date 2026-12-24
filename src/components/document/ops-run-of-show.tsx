@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useRef, useState } from "react";
-import { ChevronDown, ChevronRight, Wrench, Pin } from "lucide-react";
+import { ChevronDown, ChevronRight, MoreHorizontal, Wrench, Pin } from "lucide-react";
 import {
   EQUIPMENT_LABEL,
   INFO_STATE_LABEL,
@@ -19,7 +19,10 @@ import { Link } from "@tanstack/react-router";
 import { useEvent } from "@/components/event-context";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
-import { filterScheduleDay, jumpTarget, missingItemFields, scheduleDays, type DayFilter } from "@/lib/run-of-show-view";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { filterScheduleDay, jumpTarget, missingItemFields, scheduleDays, venueRoomsSummary, type DayFilter } from "@/lib/run-of-show-view";
 
 type View = "full" | "production" | "room" | "speaker";
 const VIEWS: { id: View; label: string }[] = [
@@ -104,6 +107,7 @@ export function OpsRunOfShow({ ops, setOps, documentTabBar = false }: { ops: Ops
   const people = (ids: string[]) => ids.map((id) => ops.people.find((p) => p.id === id)?.name ?? id).join(", ");
   const reqsFor = (i: ProgrammeItem) => ops.requirements.filter((r) => r.scope === "item" && r.targetId === i.id);
   const eventReqs = ops.requirements.filter((r) => r.scope === "event");
+  const venueSummary = venueRoomsSummary(ops);
 
   const setStatus = (id: string, status: ItemStatus) =>
     setOps?.({ ...ops, items: ops.items.map((i) => (i.id === id ? { ...i, status } : i)) });
@@ -131,45 +135,59 @@ export function OpsRunOfShow({ ops, setOps, documentTabBar = false }: { ops: Ops
     const customCue = i.notes?.trim();
     const collapsedRoom = i.room.value ? roomName(i.room.value) : "";
     const collapsedSpeakers = i.speakers.value?.length ? people(i.speakers.value) : "";
+    const pinLabel = i.pinned ? "Remove fixed start" : "Fixed start";
+    const togglePinned = () => setOps?.({ ...ops, items: ops.items.map(item => item.id === i.id ? { ...item, pinned: !item.pinned } : item) });
     return (
       <div key={i.id} className={`scroll-mt-44 rounded-md border border-border border-l-4 ${typeTone(i)} bg-background`} data-testid="ops-item" data-item-id={i.id} data-track={effectiveTrack(ops, i) ?? ""} data-day={i.day} data-start={i.start}>
-        <button
-          type="button"
-          onClick={() => setOpen((o) => ({ ...o, [i.id]: !expanded }))}
-          className="flex w-full flex-wrap items-start gap-2 px-3 py-2 text-left"
-          aria-expanded={expanded}
-        >
-          {expanded ? <ChevronDown className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" /> : <ChevronRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
-          <div className="min-w-0 flex-1">
-            {mobile && <p className="mb-1 text-xs text-muted-foreground">Day {i.day} · {i.start || "Time not specified"}–{i.end} · {Math.max(0, toMin(i.end) - toMin(i.start))} min</p>}
-            <div className="flex flex-wrap items-center gap-1.5">
-              {mobile && ops.parts.length > 1 && <span className="text-[10px] text-muted-foreground" data-testid="part-label">{ops.parts.find(p => p.id === i.partId)?.name ?? "Main programme"}</span>}
-              {effectiveTrack(ops, i) && <span className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-foreground">{effectiveTrack(ops, i)}</span>}
-              {i.code && <span className="font-mono text-[10px] font-bold text-accent">{i.code}</span>}
-              <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{i.type.replace(/-/g, " ")}</span>
-            </div>
-            <p className={`mt-0.5 text-sm font-semibold leading-snug ${pause ? "text-muted-foreground" : "text-foreground"}`}>{i.title}</p>
-            {!mobile && !expanded && <p className="mb-1 text-xs text-muted-foreground">{i.start || "Time not specified"}–{i.end} · {Math.max(0, toMin(i.end) - toMin(i.start))} min</p>}
-            {!expanded && (
-              <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
-                {collapsedRoom && <span>{collapsedRoom}</span>}
-                {collapsedSpeakers && <span>{collapsedSpeakers}</span>}
-                <span data-testid="item-completeness" className={missing.length ? "rounded bg-secondary px-1.5 py-0.5 text-secondary-foreground" : ""}>
-                  {missing.length ? `Missing: ${missing.join(", ")}` : "Complete"}
-                </span>
+        <div className="flex items-start">
+          <button
+            type="button"
+            onClick={() => setOpen((o) => ({ ...o, [i.id]: !expanded }))}
+            className="flex min-w-0 flex-1 flex-wrap items-start gap-2 px-3 py-2 text-left"
+            aria-expanded={expanded}
+          >
+            {expanded ? <ChevronDown className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" /> : <ChevronRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
+            <div className="min-w-0 flex-1">
+              {mobile && <p className="mb-1 text-xs text-muted-foreground">Day {i.day} · {i.start || "Time not specified"}–{i.end} · {Math.max(0, toMin(i.end) - toMin(i.start))} min</p>}
+              <div className="flex flex-wrap items-center gap-1.5">
+                {mobile && ops.parts.length > 1 && <span className="text-[10px] text-muted-foreground" data-testid="part-label">{ops.parts.find(p => p.id === i.partId)?.name ?? "Main programme"}</span>}
+                {effectiveTrack(ops, i) && <span className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-foreground">{effectiveTrack(ops, i)}</span>}
+                {i.code && <span className="font-mono text-[10px] font-bold text-accent">{i.code}</span>}
+                <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{i.type.replace(/-/g, " ")}</span>
               </div>
-            )}
-          </div>
-          <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1">
-            <span className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase ${statusTone[i.status]}`}>{STATUS_LABEL[i.status]}</span>
-            {i.actualStart && <span className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[9px] font-semibold text-secondary-foreground">Started {i.actualStart}</span>}
-            {i.actualEnd && <span className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[9px] font-semibold text-secondary-foreground">Ended {i.actualEnd}</span>}
-            {i.pinned && <span className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[9px] font-semibold text-secondary-foreground">Pinned{i.start ? ` ${i.start}` : ""}</span>}
-          </div>
-        </button>
+              <p className={`mt-0.5 text-sm font-semibold leading-snug ${pause ? "text-muted-foreground" : "text-foreground"}`}>{i.title}</p>
+              {!mobile && !expanded && <p className="mb-1 text-xs text-muted-foreground">{i.start || "Time not specified"}–{i.end} · {Math.max(0, toMin(i.end) - toMin(i.start))} min</p>}
+              {!expanded && (
+                <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+                  {collapsedRoom && <span>{collapsedRoom}</span>}
+                  {collapsedSpeakers && <span>{collapsedSpeakers}</span>}
+                  <span data-testid="item-completeness" className={missing.length ? "rounded bg-secondary px-1.5 py-0.5 text-secondary-foreground" : ""}>
+                    {missing.length ? `Missing: ${missing.join(", ")}` : "Complete"}
+                  </span>
+                </div>
+              )}
+            </div>
+            <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1">
+              <span className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase ${statusTone[i.status]}`}>{STATUS_LABEL[i.status]}</span>
+              {i.actualStart && <span className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[9px] font-semibold text-secondary-foreground">Started {i.actualStart}</span>}
+              {i.actualEnd && <span className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[9px] font-semibold text-secondary-foreground">Ended {i.actualEnd}</span>}
+              {i.pinned && <span className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[9px] font-semibold text-secondary-foreground">Pinned{i.start ? ` ${i.start}` : ""}</span>}
+            </div>
+          </button>
+          {setOps && !expanded && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant={i.pinned ? "secondary" : "ghost"} size="icon" className="no-print m-1 h-11 w-11 shrink-0" aria-label={pinLabel} aria-pressed={!!i.pinned} onClick={togglePinned}>
+                  <Pin className="h-4 w-4" fill={i.pinned ? "currentColor" : "none"} />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>{pinLabel}</TooltipContent>
+            </Tooltip>
+          )}
+        </div>
 
-        {setOps && <div className="no-print flex flex-wrap items-center gap-2 border-t border-border/60 px-2 py-1">
-          <Button variant={i.pinned ? "secondary" : "outline"} size="sm" className="min-h-11 text-xs" aria-pressed={!!i.pinned} title="Fixed start" onClick={() => setOps({ ...ops, items: ops.items.map(item => item.id === i.id ? { ...item, pinned: !item.pinned } : item) })}><Pin className="h-4 w-4" fill={i.pinned ? "currentColor" : "none"} />{i.pinned ? "Fixed start · on" : "Fixed start"}</Button>
+        {setOps && expanded && <div className="no-print flex flex-wrap items-center gap-2 border-t border-border/60 px-2 py-1">
+          <Button variant={i.pinned ? "secondary" : "outline"} size="sm" className="min-h-11 text-xs" aria-pressed={!!i.pinned} onClick={togglePinned}><Pin className="h-4 w-4" fill={i.pinned ? "currentColor" : "none"} />{i.pinned ? "Fixed start · on" : "Fixed start"}</Button>
         </div>}
 
         {expanded && !pause && (
@@ -294,6 +312,7 @@ export function OpsRunOfShow({ ops, setOps, documentTabBar = false }: { ops: Ops
     ...(view === "speaker" ? [] : setups).map(setup => ({ day: setup.day, start: setup.start, id: setup.id, item: undefined as ProgrammeItem | undefined, setup })),
   ].sort((a,b) => a.day - b.day || toMin(a.start) - toMin(b.start) || a.id.localeCompare(b.id));
   return (
+    <TooltipProvider delayDuration={300}>
     <div ref={rootRef} className="space-y-4" data-testid="ops-run-of-show">
       {ops.items.length === 0 && (
         <EmptyState
@@ -302,10 +321,36 @@ export function OpsRunOfShow({ ops, setOps, documentTabBar = false }: { ops: Ops
           secondary={<Button type="button" variant="link" className="min-h-11" onClick={reset}>Use the sample</Button>}
         />
       )}
-      <div className="no-print flex flex-wrap items-center gap-2">
+      <div className="no-print grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px] items-end gap-2 md:hidden" data-testid="phone-view-controls">
+        <div className="min-w-0">
+          <label htmlFor="run-of-show-view" className="mb-1 block text-[11px] font-medium text-muted-foreground">View</label>
+          <Select value={view} onValueChange={(value) => setView(value as View)}>
+            <SelectTrigger id="run-of-show-view" aria-label="View" className="h-11 min-w-0 px-2 text-xs"><SelectValue /></SelectTrigger>
+            <SelectContent>{VIEWS.map((v) => <SelectItem key={v.id} value={v.id} className="min-h-11">{v.label}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+        <div className="min-w-0">
+          <label htmlFor="run-of-show-track" className="mb-1 block text-[11px] font-medium text-muted-foreground">Track</label>
+          <Select value={track} onValueChange={setTrack} disabled={tracks.length === 0}>
+            <SelectTrigger id="run-of-show-track" aria-label="Track" className="h-11 min-w-0 px-2 text-xs"><SelectValue /></SelectTrigger>
+            <SelectContent>{["all", ...tracks].map((t) => <SelectItem key={t} value={t} className="min-h-11">{t === "all" ? "All tracks" : t}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+        {filtered.length > 0 ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild><Button variant="outline" size="icon" className="h-11 w-11" aria-label="Card options"><MoreHorizontal /></Button></DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem className="min-h-11" onSelect={() => setAllOpen(true)}>Expand all</DropdownMenuItem>
+              <DropdownMenuItem className="min-h-11" onSelect={() => setAllOpen(false)}>Collapse all</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : <span className="h-11 w-11" />}
+      </div>
+
+      <div className="no-print hidden flex-wrap items-center gap-2 md:flex">
         <div className="flex flex-wrap gap-1 rounded-md border border-border p-0.5">
           {VIEWS.map((v) => (
-            <button key={v.id} type="button" onClick={() => setView(v.id)} className={`min-h-10 rounded px-2.5 py-1 text-xs font-medium md:min-h-0 ${view === v.id ? "bg-navy text-navy-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+            <button key={v.id} type="button" onClick={() => setView(v.id)} className={`rounded px-2.5 py-1 text-xs font-medium ${view === v.id ? "bg-navy text-navy-foreground" : "text-muted-foreground hover:text-foreground"}`}>
               {v.label}
             </button>
           ))}
@@ -313,7 +358,7 @@ export function OpsRunOfShow({ ops, setOps, documentTabBar = false }: { ops: Ops
         {tracks.length > 0 && (
           <div className="flex flex-wrap gap-1 rounded-md border border-border p-0.5">
             {["all", ...tracks].map((t) => (
-              <button key={t} type="button" onClick={() => setTrack(t)} className={`min-h-10 rounded px-2.5 py-1 text-xs font-medium md:min-h-0 ${track === t ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+              <button key={t} type="button" onClick={() => setTrack(t)} className={`rounded px-2.5 py-1 text-xs font-medium ${track === t ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground"}`}>
                 {t === "all" ? "All tracks" : t}
               </button>
             ))}
@@ -334,13 +379,24 @@ export function OpsRunOfShow({ ops, setOps, documentTabBar = false }: { ops: Ops
       )}
 
       {filtered.length > 0 && (
-        <div className="no-print flex items-center justify-end gap-3 text-xs">
+        <div className="no-print hidden items-center justify-end gap-3 text-xs md:flex">
           <button type="button" onClick={() => setAllOpen(true)} className="min-h-11 font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Expand all</button>
           <button type="button" onClick={() => setAllOpen(false)} className="min-h-11 font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Collapse all</button>
         </div>
       )}
 
-      <div className="grid gap-3 rounded-md border border-border bg-surface/60 p-3 text-xs sm:grid-cols-3">
+      <details className="rounded-md border border-border bg-surface/60 text-xs md:hidden print:hidden" data-testid="venue-summary">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 py-2">
+          <span className="min-w-0 flex-1 truncate">{venueSummary}</span>
+          <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
+        </summary>
+        <div className="grid gap-3 border-t border-border p-3">
+          <div><p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Venue</p><p className="mt-0.5 font-medium text-foreground"><FieldText f={ops.venue.name} render={String} unknownLabel="Venue not specified" />{ops.venue.city ? `, ${ops.venue.city}` : ""}</p></div>
+          <div><p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Rooms</p><p className="mt-0.5 text-foreground">{ops.rooms.length ? ops.rooms.map((r) => `${r.name}${r.placeholder ? " (placeholder)" : ""}`).join(", ") : <Unk>No rooms specified</Unk>}</p></div>
+          <div><p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Event requirements</p><p className="mt-0.5 text-foreground">{eventReqs.map((r) => `${REQUIREMENT_LABEL[r.kind]}: ${INFO_STATE_LABEL[r.state]}`).join(" · ") || <Unk>None recorded</Unk>}</p></div>
+        </div>
+      </details>
+      <div className="hidden gap-3 rounded-md border border-border bg-surface/60 p-3 text-xs md:grid md:grid-cols-3 print:grid">
         <div>
           <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Venue</p>
           <p className="mt-0.5 font-medium text-foreground"><FieldText f={ops.venue.name} render={String} unknownLabel="Venue not specified" />{ops.venue.city ? `, ${ops.venue.city}` : ""}</p>
@@ -366,6 +422,7 @@ export function OpsRunOfShow({ ops, setOps, documentTabBar = false }: { ops: Ops
       </div>
 
     </div>
+    </TooltipProvider>
   );
 }
 

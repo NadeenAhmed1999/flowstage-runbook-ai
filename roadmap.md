@@ -1,5 +1,10 @@
 # FlowStage roadmap
 
+## Current: Job D navigation tidy-ups only
+- [x] Compact phone view/track controls, card menu and venue summary; compact fixed-start control
+- [x] Compact screen document heading with print-only formal title; tab fade and selected-tab scrolling
+- [x] 244 tests, build/typecheck, AGENTS.md and clean 390px/1280px browser checks; no network writes
+
 ## Current: Job C navigation only
 - [x] URL-backed Full document tabs, grouped checks, collapsed phone cards, day filters and Jump to now
 - [x] Existing generation/persistence unchanged; 242 tests, build/typecheck, phone/desktop browser checks, no network writes

@@ -1,6 +1,6 @@
 import { friendlyAiError } from "@/lib/ai-errors";
 import { InlineError } from "@/components/ui/inline-error";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FileSpreadsheet } from "lucide-react";
 import { ExportMenu } from "@/components/document/export-menu";
@@ -52,6 +52,8 @@ export const Route = createFileRoute("/run-of-show")({
 function RunOfShowPage() {
   const { tab } = Route.useSearch();
   const selectedTab = normalizeDocumentTab(tab);
+  const tabsRef = useRef<HTMLElement>(null);
+  const [showTabFade, setShowTabFade] = useState(false);
   const { event, runSheet, ops, setOps, ai: aiResults, scheduleHash, setAiResult } = useEvent();
   const operationsBrief = buildOperationsBrief(ops);
   const ai = useAiSummary();
@@ -147,6 +149,21 @@ function RunOfShowPage() {
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => setHydrated(true), []);
 
+  useEffect(() => {
+    const tabs = tabsRef.current;
+    if (!tabs) return;
+    const updateFade = () => setShowTabFade(tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - 1);
+    tabs.querySelector<HTMLElement>(`[data-document-tab="${selectedTab}"]`)
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    updateFade();
+    tabs.addEventListener("scroll", updateFade, { passive: true });
+    window.addEventListener("resize", updateFade);
+    return () => {
+      tabs.removeEventListener("scroll", updateFade);
+      window.removeEventListener("resize", updateFade);
+    };
+  }, [selectedTab]);
+
   const moderationNotes = rows
     .filter((r) => r.moderationNote)
     .map((r) => `${r.time} — ${r.moderationNote}`);
@@ -211,24 +228,28 @@ function RunOfShowPage() {
         </div>
       </div>
 
-      <nav aria-label="Document sections" className="no-print sticky top-14 z-40 -mx-4 flex overflow-x-auto border-y border-border bg-background/95 backdrop-blur sm:-mx-6" data-testid="document-tabs">
-        {DOCUMENT_TABS.map((documentTab) => {
-          const state = tabState(documentTab.id);
-          return (
-            <Link
-              key={documentTab.id}
-              to="/run-of-show"
-              search={(previous) => ({ ...previous, tab: documentTab.id })}
-              aria-current={selectedTab === documentTab.id ? "page" : undefined}
-              className={`flex h-11 shrink-0 items-center gap-1.5 border-b-2 px-3 text-xs font-medium ${selectedTab === documentTab.id ? "border-accent text-navy" : "border-transparent text-muted-foreground hover:text-foreground"}`}
-            >
-              <span>{documentTab.label}</span>
-              {documentTab.id === "checks" && <span className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[10px] text-secondary-foreground">{openChecks}</span>}
-              {state && <span role="img" aria-label={state === "stale" ? "Out of date" : "Not generated yet"} title={state === "stale" ? "Out of date" : "Not generated yet"} className={`h-1.5 w-1.5 rounded-full ${state === "stale" ? "bg-amber-500" : "bg-muted-foreground/50"}`} />}
-            </Link>
-          );
-        })}
-      </nav>
+      <div className="no-print sticky top-14 z-40 -mx-4 sm:-mx-6">
+        <nav ref={tabsRef} aria-label="Document sections" className="flex overflow-x-auto border-y border-border bg-background/95 backdrop-blur" data-testid="document-tabs">
+          {DOCUMENT_TABS.map((documentTab) => {
+            const state = tabState(documentTab.id);
+            return (
+              <Link
+                key={documentTab.id}
+                to="/run-of-show"
+                search={(previous) => ({ ...previous, tab: documentTab.id })}
+                aria-current={selectedTab === documentTab.id ? "page" : undefined}
+                data-document-tab={documentTab.id}
+                className={`flex h-11 shrink-0 items-center gap-1.5 border-b-2 px-3 text-xs font-medium ${selectedTab === documentTab.id ? "border-accent text-navy" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+              >
+                <span>{documentTab.label}</span>
+                {documentTab.id === "checks" && <span className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[10px] text-secondary-foreground">{openChecks}</span>}
+                {state && <span role="img" aria-label={state === "stale" ? "Out of date" : "Not generated yet"} title={state === "stale" ? "Out of date" : "Not generated yet"} className={`h-1.5 w-1.5 rounded-full ${state === "stale" ? "bg-amber-500" : "bg-muted-foreground/50"}`} />}
+              </Link>
+            );
+          })}
+        </nav>
+        {showTabFade && <div aria-hidden="true" data-testid="document-tabs-fade" className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-linear-to-l from-background via-background/80 to-transparent" />}
+      </div>
 
       <div className="mt-6">
         <div className="no-print" hidden={selectedTab !== "checks"}>
@@ -279,7 +300,14 @@ function RunOfShowPage() {
 
         {/* Document */}
         <article hidden={selectedTab !== "schedule"} className="rounded-sm border border-border bg-background p-4 shadow-sm sm:p-12">
-          <header className="mb-10 flex flex-wrap items-end justify-between gap-6 border-b border-navy/10 pb-8">
+          <header className="mb-6 flex items-end justify-between gap-4 border-b border-navy/10 pb-4 print:hidden" data-testid="screen-document-heading">
+            <div className="min-w-0">
+              <p className="text-xs text-muted-foreground">{event.type}{formattedDate ? ` · ${formattedDate}` : ""}</p>
+              <h2 className="mt-1 text-xl font-semibold tracking-tight text-navy">{event.name}</h2>
+            </div>
+            <p className="shrink-0 text-xs text-muted-foreground">{startTime} START</p>
+          </header>
+          <header className="mb-10 hidden flex-wrap items-end justify-between gap-6 border-b border-navy/10 pb-8 print:flex" data-testid="print-document-heading">
             <div>
               <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-accent">Official Document // CONFIDENTIAL</p>
               <h2 className="mt-2 text-4xl font-bold tracking-tight text-navy">{event.name}</h2>

@@ -1,5 +1,5 @@
 import type { Conflict } from "@/lib/conflicts";
-import { toMin, type Field, type ProgrammeItem } from "@/lib/event-model";
+import { toMin, type Field, type OpsModel, type ProgrammeItem } from "@/lib/event-model";
 import { isItemToday } from "@/lib/live-log";
 
 export const DOCUMENT_TABS = [
@@ -42,6 +42,12 @@ export function missingItemFields(item: ProgrammeItem): string[] {
     fieldMissing(item.av) ? "AV" : null,
     fieldMissing(item.owner) ? "owner" : null,
   ].filter((label): label is string => label !== null);
+}
+
+export function venueRoomsSummary(ops: OpsModel): string {
+  const venue = ops.venue.name.value?.trim() || "not set";
+  const rooms = ops.rooms.length ? ops.rooms.map((room) => room.name).join(", ") : "none";
+  return `Venue: ${venue} · Rooms: ${rooms}`;
 }
 
 export function scheduleDays(items: ProgrammeItem[]): number[] {
